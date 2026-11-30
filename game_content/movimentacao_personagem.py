@@ -7,7 +7,7 @@ class player():
         #velocidade do player
         self.vel = VEL_PLAYER
         #caixa de colisao player
-        self.rect = pygame.Rect(x, y, 23, 54)
+        self.rect = pygame.Rect(x, y, 23, 20)
         #imagens do player
         self.direita = pygame.image.load("imagens/personagem_direita.png").convert_alpha()
         #redimensiona a imagem do player para o tamanho da caixa de colisao
@@ -24,10 +24,12 @@ class player():
     def desenhar(self, SCREEN):
         #centra a imagem do player na caixa de colisao
         area = self.imagem.get_rect(center=self.rect.center)
+        #cola a caixa de colisao na parte de baixo do player
+        area.bottom = self.rect.bottom
         SCREEN.blit(self.imagem, area)
     
     def movimentacao(self, dx, dy):
-        #atualiza essas posicoes do player de acordo com a velocidade e a direcao
+        #o player esta sempre em movimento, so muda a direcao do movimento de acordo com a tecla pressionada
         self.rect.x += dx * self.vel
         self.rect.y += dy * self.vel
         #atualiza a imagem do player de acordo com a direcao do movimento
