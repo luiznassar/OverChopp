@@ -2,6 +2,7 @@
 import pygame
 from game_content.movimentacao_personagem import player
 from constant import SCREEN, WIDTH, HEIGHT, CLOCK, VEL_PLAYER, FPS
+from game_content.mapa import IMAGEM_MAPA
 
 
 
@@ -11,6 +12,7 @@ def rodar_jogo():
     #cria o objeto player chamando a classe player e passando as posicoes iniciais do player na tela
     jogador = player(WIDTH // 2, HEIGHT // 2)
     #loop principal do jogo
+    mapa = IMAGEM_MAPA
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -31,8 +33,10 @@ def rodar_jogo():
             jogador.movimentacao(1, 0)
         #preenche a tela com a cor preta
         SCREEN.fill((0, 0, 0))
+        #desenha o mapa na tela
+        SCREEN.blit(mapa, (0, 0))
         #coloca o jogador na tela
-        SCREEN.blit(jogador.imagem, jogador.rect)
+        jogador.desenhar(SCREEN)
         #atualiza a tela
         pygame.display.flip()# Atualiza a tela
         CLOCK.tick(FPS)
