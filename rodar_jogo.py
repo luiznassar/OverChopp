@@ -5,7 +5,7 @@ from game_content.movimentacao_personagem import player
 from game_content.movimentacao_inimigos import Inimigo
 from constant import SCREEN, WIDTH, HEIGHT, CLOCK, VEL_PLAYER, FPS
 from game_content.mapa import IMAGEM_MAPA
-
+from coletaveis import Coletavel, Cerveja, Energetico, Espetinho     
 
 
 def rodar_jogo():
