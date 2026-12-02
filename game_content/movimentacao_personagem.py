@@ -7,7 +7,7 @@ class player():
         #velocidade do player
         self.vel = VEL_PLAYER
         #caixa de colisao player
-        self.rect = pygame.Rect(x, y, 23, 20)
+        self.rect = pygame.Rect(x, y, 23, 54)
         #imagens do player
         self.direita = pygame.image.load("imagens/personagem_direita.png").convert_alpha()
         #redimensiona a imagem do player para o tamanho da caixa de colisao
