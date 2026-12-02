@@ -1,6 +1,6 @@
 import pygame
 
-from constant import VEL_INIMIGO, TAMANHO_INIMIGO
+from constant import VEL_INIMIGO, LARGURA_INIMIGO, ALTURA_INIMIGO
 from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
 
 # direcoes possiveis na matriz
@@ -90,33 +90,29 @@ def buscar_caminho(inicio, destino):
 # classe responsavel pelos inimigos
 class Inimigo:
 
-    def __init__(self, linha, coluna):
+    
+    def __init__(self, x, y, caminho_imagem):
 
         # velocidade do inimigo
         self.vel = VEL_INIMIGO
 
         # caixa de colisao do inimigo
         self.rect = pygame.Rect(
-            0, 0,
-            TAMANHO_INIMIGO,
-            TAMANHO_INIMIGO
+            x, y, LARGURA_INIMIGO, ALTURA_INIMIGO
         )
 
-        # posiciona o inimigo no centro do tile inicial
-        self.rect.center = tile_para_pixel(linha, coluna)
+        # carrega a imagem do inimigo
+        self.imagem = pygame.image.load(caminho_imagem).convert_alpha()
 
-        # destino inicial do inimigo
-        self.destino = self.rect.center
-
+        # redimensiona a imagem
+        self.imagem = pygame.transform.scale(
+            self.imagem, (LARGURA_INIMIGO, ALTURA_INIMIGO)
+        )
 
     # desenha o inimigo na tela
     def desenhar(self, SCREEN):
 
-        pygame.draw.rect(
-            SCREEN,
-            (255, 0, 0),
-            self.rect
-        )
+        SCREEN.blit(self.imagem, self.rect)
 
 
     # movimenta o inimigo em direcao ao jogador

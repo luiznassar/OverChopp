@@ -7,7 +7,8 @@ VEL_PLAYER = 4
 VEL_INIMIGO = 3
 
 #tamangho inimigos
-TAMANHO_INIMIGO = 32
+LARGURA_INIMIGO = 32
+ALTURA_INIMIGO = 46
 
 #largura tela
 WIDTH = 1366
