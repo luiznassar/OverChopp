@@ -13,7 +13,11 @@ def rodar_jogo():
     #inicializa o pygame
     pygame.init()
     
-    
+    posicoes_livres = []
+    for y in range(len(MATRIZ_MAPA)):
+        for x in range(len(MATRIZ_MAPA[y])):
+            if MATRIZ_MAPA[y][x] == 0:
+                posicoes_livres.append((x, y))
     #cria o objeto player chamando a classe player e passando as posicoes iniciais do player na tela
     jogador = player(WIDTH // 2, (HEIGHT // 2) + 60)
     # cria os tres inimigos
@@ -34,13 +38,13 @@ def rodar_jogo():
         keys = pygame.key.get_pressed()
         lista_colisoes = colisao_paredes(jogador)
         #verifica se a tecla W, S, A ou D está pressionada e atualiza a direção do movimento do jogador
-        if keys[pygame.K_w] and "cima" not in lista_colisoes:
+        if keys[pygame.K_w] and "cima" not in lista_colisoes and "cima e esquerda" not in lista_colisoes and "cima e direita" not in lista_colisoes:
             jogador.movimentacao(0, -1)
-        if keys[pygame.K_s] and "baixo" not in lista_colisoes:
+        if keys[pygame.K_s] and "baixo" not in lista_colisoes and "baixo e esquerda" not in lista_colisoes and "baixo e direita" not in lista_colisoes:
             jogador.movimentacao(0, 1)
-        if keys[pygame.K_a] and "esquerda" not in lista_colisoes:
+        if keys[pygame.K_a] and "esquerda" not in lista_colisoes and "cima e esquerda" not in lista_colisoes and "baixo e esquerda" not in lista_colisoes:
             jogador.movimentacao(-1, 0)
-        if keys[pygame.K_d] and "direita" not in lista_colisoes:
+        if keys[pygame.K_d] and "direita" not in lista_colisoes and "cima e direita" not in lista_colisoes and "baixo e direita" not in lista_colisoes:
             jogador.movimentacao(1, 0)
         
         # movimenta os tres inimigos
@@ -74,7 +78,7 @@ def rodar_jogo():
                         pygame.draw.rect(SCREEN, (0, 0, 255), (OFFSET_X + x * TAMANHO_TILE, OFFSET_Y + y * TAMANHO_TILE, TAMANHO_TILE, TAMANHO_TILE))
         #VISUALIZAR QUADRADO COLISÃO JOGADOR(so apagar dps)
         pygame.draw.rect(SCREEN, (255, 0, 0), jogador.rect, 2)
-        
+
         #atualiza a tela
         pygame.display.flip()# Atualiza a tela
 
