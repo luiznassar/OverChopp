@@ -1,20 +1,18 @@
 #é um arquivo para alternar ele e com o menu na main, o jogo começa executando o menu e dps é só executar o rodar jogo
 import pygame
-from colisoes import colisao_canto
+from colisoes import colisao_paredes
 from game_content.movimentacao_personagem import player
 from game_content.movimentacao_inimigos import Inimigo
 from constant import SCREEN, WIDTH, HEIGHT, CLOCK, VEL_PLAYER, FPS
 from game_content.mapa import IMAGEM_MAPA
-from coletaveis import Coletavel, Cerveja, Energetico, Espetinho     
+from coletaveis import Coletavel, Cerveja, Energetico, Espetinho 
+from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
 
 
 def rodar_jogo():
-    baixo = False
-    direita = False
-    esquerda = False
-    cima = False
     #inicializa o pygame
     pygame.init()
+    
     
     #cria o objeto player chamando a classe player e passando as posicoes iniciais do player na tela
     jogador = player(WIDTH // 2, (HEIGHT // 2) + 60)
@@ -32,43 +30,18 @@ def rodar_jogo():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 return
-        #verifica se as teclas W, S, A ou D estão pressionadas e chama a função de movimentação correspondente
-        if cima:
-            jogador.movimentacao(0, -1)
-        if baixo:
-            jogador.movimentacao(0, 1)
-        if esquerda:
-            jogador.movimentacao(-1, 0)
-        if direita:
-            jogador.movimentacao(1, 0)
-
-        #verifica colisao com os cantos da tela(posteriormente adaptada para colisao com paredes do mapa)
-        cima, baixo, esquerda, direita = colisao_canto(cima,baixo,esquerda,direita,jogador)
-
-        
         #pega o estado atual do teclado
         keys = pygame.key.get_pressed()
+        lista_colisoes = colisao_paredes(jogador)
         #verifica se a tecla W, S, A ou D está pressionada e atualiza a direção do movimento do jogador
-        if keys[pygame.K_w]:
-            baixo = False
-            direita = False
-            esquerda = False
-            cima = True
-        if keys[pygame.K_s]:
-            baixo = True
-            direita = False
-            esquerda = False
-            cima = False
-        if keys[pygame.K_a]:
-            baixo = False
-            direita = False
-            esquerda = True
-            cima = False
-        if keys[pygame.K_d]:
-            baixo = False
-            direita = True
-            esquerda = False
-            cima = False
+        if keys[pygame.K_w] and "cima" not in lista_colisoes:
+            jogador.movimentacao(0, -1)
+        if keys[pygame.K_s] and "baixo" not in lista_colisoes:
+            jogador.movimentacao(0, 1)
+        if keys[pygame.K_a] and "esquerda" not in lista_colisoes:
+            jogador.movimentacao(-1, 0)
+        if keys[pygame.K_d] and "direita" not in lista_colisoes:
+            jogador.movimentacao(1, 0)
         
         # movimenta os tres inimigos
         for inimigo in inimigos:
@@ -83,6 +56,7 @@ def rodar_jogo():
         
         #preenche a tela com a cor preta
         SCREEN.fill((0, 0, 0))
+
         
         #desenha o mapa na tela
         SCREEN.blit(mapa, (0, 0))
@@ -93,6 +67,13 @@ def rodar_jogo():
         # desenha os tres inimigos
         for inimigo in inimigos:
             inimigo.desenhar(SCREEN)
+        #VISUALIZAR COLISÃO PAREDES(so apagar dps)
+            for y in range(len(MATRIZ_MAPA)):
+                for x in range(len(MATRIZ_MAPA[y])):
+                    if MATRIZ_MAPA[y][x] == 1:
+                        pygame.draw.rect(SCREEN, (0, 0, 255), (OFFSET_X + x * TAMANHO_TILE, OFFSET_Y + y * TAMANHO_TILE, TAMANHO_TILE, TAMANHO_TILE))
+        #VISUALIZAR QUADRADO COLISÃO JOGADOR(so apagar dps)
+        pygame.draw.rect(SCREEN, (255, 0, 0), jogador.rect, 2)
         
         #atualiza a tela
         pygame.display.flip()# Atualiza a tela

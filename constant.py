@@ -1,7 +1,7 @@
 import pygame
 
 #velocidade player
-VEL_PLAYER = 5
+VEL_PLAYER = 4
 
 #velocidade inimigos
 VEL_INIMIGO = 3

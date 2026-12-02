@@ -1,14 +1,27 @@
 import pygame
 from constant import WIDTH, HEIGHT
+from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
 
-def colisao_canto(cima,baixo,esquerda,direita,jogador):
-    #verifica se o jogador colidiu com a borda da tela
-    if jogador.rect.top < 0:
-        cima = False
-    if jogador.rect.bottom > HEIGHT:
-        baixo = False
-    if jogador.rect.left < 0:
-        esquerda = False
-    if jogador.rect.right > WIDTH:
-        direita = False
-    return cima,baixo,esquerda,direita
+def colisao_paredes(jogador):
+    # Obtém as coordenadas do jogador
+    x, y = jogador.rect.center
+
+    # Calcula a posição do tile correspondente ao jogador
+    tile_x = (x - OFFSET_X) // TAMANHO_TILE
+    tile_y = (y - OFFSET_Y) // TAMANHO_TILE
+
+    lista_colisoes = []
+
+    #verifica se a colisao é por cima, por baixo, pela esquerda ou pela direita
+    if jogador.rect.top < OFFSET_Y + tile_y * TAMANHO_TILE and MATRIZ_MAPA[tile_y - 1][tile_x] == 1 and "cima" not in lista_colisoes:
+        lista_colisoes.append("cima")
+    if jogador.rect.bottom > OFFSET_Y + tile_y * TAMANHO_TILE + TAMANHO_TILE and MATRIZ_MAPA[tile_y + 1][tile_x] == 1 and "baixo" not in lista_colisoes:
+        lista_colisoes.append("baixo")
+    if jogador.rect.left < OFFSET_X + tile_x * TAMANHO_TILE and MATRIZ_MAPA[tile_y][tile_x - 1] == 1 and "esquerda" not in lista_colisoes:
+        lista_colisoes.append("esquerda")
+    if jogador.rect.right > OFFSET_X + tile_x * TAMANHO_TILE + TAMANHO_TILE and MATRIZ_MAPA[tile_y][tile_x + 1] == 1 and "direita" not in lista_colisoes:
+        lista_colisoes.append("direita")
+    return lista_colisoes
+
+
+    
