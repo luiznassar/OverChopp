@@ -4,7 +4,7 @@ import pygame
 VEL_PLAYER = 4
 
 #velocidade inimigos
-VEL_INIMIGO = 3
+VEL_INIMIGO = 2
 
 #tamangho inimigos
 LARGURA_INIMIGO = 32
