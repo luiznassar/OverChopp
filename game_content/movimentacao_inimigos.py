@@ -45,27 +45,22 @@ def posicao_valida(linha, coluna):
 
 
 # algoritmo BFS para encontrar o menor caminho
-def buscar_caminho(inicio, destino):
+def buscar_caminho(inicio, destino, bloqueados):
 
-    # verifica se o destino e uma posicao valida
     if not posicao_valida(destino[0], destino[1]):
         return []
 
-    # fila de posicoes que precisam ser analisadas
     fila = [(inicio, [])]
 
-    # lista de posicoes que ja foram visitadas
     visitados = [inicio]
 
     while len(fila) > 0:
 
         atual, caminho = fila.pop(0)
 
-        # verifica se encontrou o jogador
         if atual == destino:
             return caminho
 
-        # analisa as quatro direcoes possiveis
         for dl, dc in DIRECOES:
 
             linha = atual[0] + dl
@@ -73,16 +68,17 @@ def buscar_caminho(inicio, destino):
 
             nova_posicao = (linha, coluna)
 
-            # verifica se a nova posicao pode ser acessada
             if posicao_valida(linha, coluna):
 
                 if nova_posicao not in visitados:
 
-                    visitados.append(nova_posicao)
+                    if nova_posicao not in bloqueados:
 
-                    fila.append(
-                        (nova_posicao, caminho + [nova_posicao])
-                    )
+                        visitados.append(nova_posicao)
+
+                        fila.append(
+                            (nova_posicao, caminho + [nova_posicao])
+                        )
 
     return []
 
@@ -91,52 +87,106 @@ def buscar_caminho(inicio, destino):
 class Inimigo:
 
     
-    def __init__(self, x, y, caminho_imagem):
+    def __init__(self, linha, coluna, caminho_imagem):
 
-        # velocidade do inimigo
         self.vel = VEL_INIMIGO
 
-        # caixa de colisao do inimigo
         self.rect = pygame.Rect(
-            x, y, LARGURA_INIMIGO, ALTURA_INIMIGO
+            0, 0, LARGURA_INIMIGO, ALTURA_INIMIGO
         )
 
-        # carrega a imagem do inimigo
-        self.imagem = pygame.image.load(caminho_imagem).convert_alpha()
+        self.rect.center = tile_para_pixel(linha, coluna)
 
-        # redimensiona a imagem
-        self.imagem = pygame.transform.scale(
-            self.imagem, (LARGURA_INIMIGO, ALTURA_INIMIGO)
+        self.destino = self.rect.center
+
+        self.ultimo_tile = self.rect.center
+
+        # carrega as imagens de cada direcao
+        self.baixo = pygame.image.load(
+            caminho_imagem + "_baixo.png"
+        ).convert_alpha()
+
+        self.cima = pygame.image.load(
+            caminho_imagem + "_cima.png"
+        ).convert_alpha()
+
+        self.esquerda = pygame.image.load(
+            caminho_imagem + "_esquerda.png"
+        ).convert_alpha()
+
+        # redimensiona as imagens
+        self.baixo = pygame.transform.scale(
+            self.baixo, (LARGURA_INIMIGO, ALTURA_INIMIGO)
         )
+
+        self.cima = pygame.transform.scale(
+            self.cima, (LARGURA_INIMIGO, ALTURA_INIMIGO)
+        )
+
+        self.esquerda = pygame.transform.scale(
+            self.esquerda, (LARGURA_INIMIGO, ALTURA_INIMIGO)
+        )
+
+        self.direita = pygame.transform.flip(
+            self.esquerda, True, False
+        )
+
+        # imagem inicial do inimigo
+        self.imagem = self.baixo
 
     # desenha o inimigo na tela
     def desenhar(self, SCREEN):
 
         SCREEN.blit(self.imagem, self.rect)
 
+    #impede que inimigos parem um na frente do outro
+    def identificar_bloqueados(self, inimigos):
+
+        bloqueados = []
+
+        for outro_inimigo in inimigos:
+
+            if outro_inimigo != self:
+
+                posicao = pixel_para_tile(
+                    outro_inimigo.rect.centerx,
+                    outro_inimigo.rect.centery
+                )
+
+                destino = pixel_para_tile(
+                    outro_inimigo.destino[0],
+                    outro_inimigo.destino[1]
+                )
+
+                bloqueados.append(posicao)
+                bloqueados.append(destino)
+
+        return bloqueados
 
     # movimenta o inimigo em direcao ao jogador
-    def movimentacao(self, jogador):
+    def movimentacao(self, jogador, inimigos):
 
-        # verifica se o inimigo chegou ao centro do tile
+        # verifica se chegou ao centro do tile
         if self.rect.center == self.destino:
 
-            # posicao atual do inimigo na matriz
+            self.ultimo_tile = self.rect.center
+
             inicio = pixel_para_tile(
                 self.rect.centerx,
                 self.rect.centery
             )
 
-            # posicao atual do jogador na matriz
             alvo = pixel_para_tile(
                 jogador.rect.centerx,
                 jogador.rect.centery
             )
 
-            # calcula o menor caminho ate o jogador
-            caminho = buscar_caminho(inicio, alvo)
+            # identifica os outros inimigos
+            bloqueados = self.identificar_bloqueados(inimigos)
 
-            # define o proximo tile como destino
+            # calcula o caminho evitando os outros inimigos
+            caminho = buscar_caminho(inicio, alvo, bloqueados)
+
             if len(caminho) > 0:
 
                 linha, coluna = caminho[0]
@@ -148,22 +198,41 @@ class Inimigo:
         # coordenadas do destino
         destino_x, destino_y = self.destino
 
-        # distancia entre o inimigo e o destino
         dx = destino_x - self.rect.centerx
         dy = destino_y - self.rect.centery
 
-        # movimentacao para a direita
+        # salva a posicao anterior
+        posicao_anterior = self.rect.copy()
+
+        # direita
         if dx > 0:
             self.rect.x += min(self.vel, dx)
+            self.imagem = self.direita
 
-        # movimentacao para a esquerda
+        # esquerda
         elif dx < 0:
             self.rect.x -= min(self.vel, abs(dx))
+            self.imagem = self.esquerda
 
-        # movimentacao para baixo
+        # baixo
         elif dy > 0:
             self.rect.y += min(self.vel, dy)
+            self.imagem = self.baixo
 
-        # movimentacao para cima
+        # cima
         elif dy < 0:
             self.rect.y -= min(self.vel, abs(dy))
+            self.imagem = self.cima
+
+        # verifica colisao com outros inimigos
+        for outro_inimigo in inimigos:
+
+            if outro_inimigo != self:
+
+                if self.rect.colliderect(outro_inimigo.rect):
+
+                    # cancela o movimento
+                    self.rect = posicao_anterior.copy()
+
+                    # retorna ao ultimo centro de tile
+                    self.destino = self.ultimo_tile
