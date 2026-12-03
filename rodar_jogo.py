@@ -20,12 +20,14 @@ def rodar_jogo():
                 posicoes_livres.append((x, y))
     #cria o objeto player chamando a classe player e passando as posicoes iniciais do player na tela
     jogador = player(WIDTH // 2, (HEIGHT // 2) + 60)
+    
     # cria os tres inimigos
-    inimigos = [
-        Inimigo(1, 2),
-        Inimigo(1, 24),
-        Inimigo(14, 24)
-    ]
+    inimigo1 = Inimigo(1, 2, "imagens/inimigo_1")
+    inimigo2 = Inimigo(1, 24, "imagens/inimigo_2")
+    inimigo3 = Inimigo(14, 24, "imagens/inimigo_3")
+
+    # lista dos inimigos
+    inimigos = [inimigo1, inimigo2, inimigo3]
     
     #loop principal do jogo
     mapa = IMAGEM_MAPA
@@ -34,9 +36,11 @@ def rodar_jogo():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 return
+        
         #pega o estado atual do teclado
         keys = pygame.key.get_pressed()
         lista_colisoes = colisao_paredes(jogador)
+        
         #verifica se a tecla W, S, A ou D está pressionada e atualiza a direção do movimento do jogador
         if keys[pygame.K_w] and "cima" not in lista_colisoes and "cima e esquerda" not in lista_colisoes and "cima e direita" not in lista_colisoes:
             jogador.movimentacao(0, -1)
@@ -49,7 +53,7 @@ def rodar_jogo():
         
         # movimenta os tres inimigos
         for inimigo in inimigos:
-            inimigo.movimentacao(jogador)
+            inimigo.movimentacao(jogador, inimigos)
 
         # verifica a colisao entre jogador e inimigos
         for inimigo in inimigos:
@@ -71,11 +75,13 @@ def rodar_jogo():
         # desenha os tres inimigos
         for inimigo in inimigos:
             inimigo.desenhar(SCREEN)
+        
         #VISUALIZAR COLISÃO PAREDES(so apagar dps)
-            for y in range(len(MATRIZ_MAPA)):
-                for x in range(len(MATRIZ_MAPA[y])):
-                    if MATRIZ_MAPA[y][x] == 1:
-                        pygame.draw.rect(SCREEN, (0, 0, 255), (OFFSET_X + x * TAMANHO_TILE, OFFSET_Y + y * TAMANHO_TILE, TAMANHO_TILE, TAMANHO_TILE))
+        for y in range(len(MATRIZ_MAPA)):
+            for x in range(len(MATRIZ_MAPA[y])):
+                if MATRIZ_MAPA[y][x] == 1:
+                    pygame.draw.rect(SCREEN, (0, 0, 255), (OFFSET_X + x * TAMANHO_TILE, OFFSET_Y + y * TAMANHO_TILE, TAMANHO_TILE, TAMANHO_TILE))
+        
         #VISUALIZAR QUADRADO COLISÃO JOGADOR(so apagar dps)
         pygame.draw.rect(SCREEN, (255, 0, 0), jogador.rect, 2)
 
