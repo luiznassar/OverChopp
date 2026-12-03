@@ -36,15 +36,13 @@ class Energetico(Coletavel):
     def aplicar_efeito(self, jogador):
         jogador.acelerar()
 
-
+    
 class Espetinho(Coletavel):
     cor = (200, 80, 40)
     nome = "espetinho"
 
     def aplicar_efeito(self, jogador):
-        jogador.bebado = False
-        jogador.doses = 0
-        jogador.fim_bebedeira = 0
+        jogador.curar()
 
 
 def criar_item(posicoes_livres=None, largura=800, altura=600):
