@@ -5,19 +5,23 @@ from game_content.movimentacao_personagem import player
 from game_content.movimentacao_inimigos import Inimigo
 from constant import SCREEN, WIDTH, HEIGHT, CLOCK, VEL_PLAYER, FPS
 from game_content.mapa import IMAGEM_MAPA
-from coletaveis import Coletavel, Cerveja, Energetico, Espetinho 
+from coletaveis import criar_item, coletar 
 from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
 
 
 def rodar_jogo():
     #inicializa o pygame
     pygame.init()
-    
+
+    #posicoes livres em pixel, com item centralizado no tile
     posicoes_livres = []
-    for y in range(len(MATRIZ_MAPA)):
-        for x in range(len(MATRIZ_MAPA[y])):
-            if MATRIZ_MAPA[y][x] == 0:
+    for linha in range(len(MATRIZ_MAPA)):
+        for coluna in range(len(MATRIZ_MAPA[linha])):
+            if MATRIZ_MAPA[linha][coluna] == 0:                
+                x = OFFSET_X + coluna * TAMANHO_TILE + (TAMANHO_TILE - 20) // 2
+                y = OFFSET_Y + linha * TAMANHO_TILE + (TAMANHO_TILE - 20) // 2
                 posicoes_livres.append((x, y))
+
     #cria o objeto player chamando a classe player e passando as posicoes iniciais do player na tela
     jogador = player(WIDTH // 2, (HEIGHT // 2) + 60)
     
@@ -29,6 +33,12 @@ def rodar_jogo():
     # lista dos inimigos
     inimigos = [inimigo1, inimigo2, inimigo3]
     
+    #cria os coletaveis e a fonte do placar
+    itens = []
+    for i in range(8):
+        itens.append(criar_item(posicoes_livres))
+    fonte = pygame.font.SysFont(None, 28)
+
     #loop principal do jogo
     mapa = IMAGEM_MAPA
     while True:
@@ -36,19 +46,32 @@ def rodar_jogo():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 return
+
+        #desliga os efeitos dos coletavei quando o tempo acaba
+        jogador.atualizar_efeitos()
         
         #pega o estado atual do teclado
         keys = pygame.key.get_pressed()
         lista_colisoes = colisao_paredes(jogador)
+
+        #guarda as teclas em variaveis e, se estiver bebado, inverte os pares
+        cima = keys[pygame.K_w]
+        baixo = keys[pygame.K_s]
+        esquerda = keys[pygame.K_a]
+        direita = keys[pygame.K_d]
+
+        if jogador.bebado:
+            cima,baixo = baixo, cima
+            esquerda, direita = direita, esquerda
         
         #verifica se a tecla W, S, A ou D está pressionada e atualiza a direção do movimento do jogador
-        if keys[pygame.K_w] and "cima" not in lista_colisoes and "cima e esquerda" not in lista_colisoes and "cima e direita" not in lista_colisoes:
+        if cima and "cima" not in lista_colisoes and "cima e esquerda" not in lista_colisoes and "cima e direita" not in lista_colisoes:
             jogador.movimentacao(0, -1)
-        if keys[pygame.K_s] and "baixo" not in lista_colisoes and "baixo e esquerda" not in lista_colisoes and "baixo e direita" not in lista_colisoes:
+        if baixo and "baixo" not in lista_colisoes and "baixo e esquerda" not in lista_colisoes and "baixo e direita" not in lista_colisoes:
             jogador.movimentacao(0, 1)
-        if keys[pygame.K_a] and "esquerda" not in lista_colisoes and "cima e esquerda" not in lista_colisoes and "baixo e esquerda" not in lista_colisoes:
+        if esquerda and "esquerda" not in lista_colisoes and "cima e esquerda" not in lista_colisoes and "baixo e esquerda" not in lista_colisoes:
             jogador.movimentacao(-1, 0)
-        if keys[pygame.K_d] and "direita" not in lista_colisoes and "cima e direita" not in lista_colisoes and "baixo e direita" not in lista_colisoes:
+        if direita and "direita" not in lista_colisoes and "cima e direita" not in lista_colisoes and "baixo e direita" not in lista_colisoes:
             jogador.movimentacao(1, 0)
         
         # movimenta os tres inimigos
@@ -61,13 +84,26 @@ def rodar_jogo():
             if inimigo.rect.colliderect(jogador.rect):
                 print("Voce perdeu!")
                 return
+
+        #verifica se o jogador pegou algum coletavel e coloca um novo no lugar
+        restantes = []
+        for item in itens:
+            if jogador.rect.colliderect(item.rect):
+                coletar(jogador, item)
+                restantes.append(criar_item(posicoes_livres))
+            else:
+                restantes.append(item)
+        itens = restantes
         
         #preenche a tela com a cor preta
         SCREEN.fill((0, 0, 0))
 
-        
         #desenha o mapa na tela
         SCREEN.blit(mapa, (0, 0))
+
+        #desenha os coletaveis
+        for item in itens:
+            item.desenhar(SCREEN)
         
         #coloca o jogador na tela
         jogador.desenhar(SCREEN)
@@ -76,14 +112,24 @@ def rodar_jogo():
         for inimigo in inimigos:
             inimigo.desenhar(SCREEN)
         
+        #placar com a contagem de cada coletavel
+        texto = "Cerveja: " + str(jogador.coletados["cerveja"])
+        texto += "   Energético: " + str(jogador.coletados["energetico"])
+        texto += "   Espetinho: " + str(jogador.coletados["espetinho"])
+        SCREEN.blit(fonte.render(texto, True, (255, 255, 255)), (10, 10))
+
+        if jogador.bebado:
+            aviso = fonte.render("BÊBADO! Controles invertidos", True, (255, 100, 255))
+            SCREEN.blit(aviso, (10,40))
+
         #VISUALIZAR COLISÃO PAREDES(so apagar dps)
-        for y in range(len(MATRIZ_MAPA)):
-            for x in range(len(MATRIZ_MAPA[y])):
-                if MATRIZ_MAPA[y][x] == 1:
-                    pygame.draw.rect(SCREEN, (0, 0, 255), (OFFSET_X + x * TAMANHO_TILE, OFFSET_Y + y * TAMANHO_TILE, TAMANHO_TILE, TAMANHO_TILE))
+        #for y in range(len(MATRIZ_MAPA)):
+        #    for x in range(len(MATRIZ_MAPA[y])):
+        #        if MATRIZ_MAPA[y][x] == 1:
+        #            pygame.draw.rect(SCREEN, (0, 0, 255), (OFFSET_X + x * TAMANHO_TILE, OFFSET_Y + y * TAMANHO_TILE, TAMANHO_TILE, TAMANHO_TILE))
         
         #VISUALIZAR QUADRADO COLISÃO JOGADOR(so apagar dps)
-        pygame.draw.rect(SCREEN, (255, 0, 0), jogador.rect, 2)
+        #pygame.draw.rect(SCREEN, (255, 0, 0), jogador.rect, 2)
 
         #atualiza a tela
         pygame.display.flip()# Atualiza a tela
