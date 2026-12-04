@@ -1,24 +1,36 @@
 import pygame
 import random
 
+#tamanho em que as imagens aparecem na tela
+TAMANHO_IMAGEM = 45
+
 
 class Coletavel:
     cor = (255, 255, 255)
     nome = "item"
+    arquivo = None
+    imagens = {}
 
     def __init__(self, x, y):
         self.rect = pygame.Rect(x, y, 20, 20)
+        #carrega a imagem so uma vez por tipo
+        if self.arquivo not in Coletavel.imagens:
+            img = pygame.image.load(self.arquivo).convert_alpha()
+            Coletavel.imagens[self.arquivo] = pygame.transform.scale(img, (TAMANHO_IMAGEM, TAMANHO_IMAGEM))
+        self.imagem = Coletavel.imagens[self.arquivo]
 
     def desenhar(self, tela):
-        pygame.draw.rect(tela, self.cor, self.rect)
+        #centraliza a imagem na caixa de colisao
+        area = self.imagem.get_rect(center=self.rect.center)
+        tela.blit(self.imagem, area)
 
     def aplicar_efeito(self, jogador):
         pass
 
 
 class Cerveja(Coletavel):
-    cor = (230, 200, 50)
     nome = "cerveja"
+    arquivo = "imagens/coletavel-cerveja.png"
 
     def aplicar_efeito(self, jogador):
         if jogador.bebado:
@@ -30,16 +42,16 @@ class Cerveja(Coletavel):
 
 
 class Energetico(Coletavel):
-    cor = (50, 220, 50)
     nome = "energetico"
+    arquivo = "imagens/coletavel-energetico.png"
 
     def aplicar_efeito(self, jogador):
         jogador.acelerar()
 
-    
+
 class Espetinho(Coletavel):
-    cor = (200, 80, 40)
     nome = "espetinho"
+    arquivo = "imagens/coletavel-espetinho.png"
 
     def aplicar_efeito(self, jogador):
         jogador.curar()
