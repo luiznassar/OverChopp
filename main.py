@@ -9,7 +9,4 @@ from colisoes import colisao_paredes
 pygame.init()
 pygame.mixer.init()
 
-pygame.mixer.music.load(musica_fundo)
-pygame.mixer.music.play(loops=-1)  # -1 repete em loop; 0 toca uma vez
-
 rodar_jogo()
