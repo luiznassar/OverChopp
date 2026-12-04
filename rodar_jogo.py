@@ -55,10 +55,11 @@ def rodar_jogo():
         lista_colisoes = colisao_paredes(jogador)
 
         #guarda as teclas em variaveis e, se estiver bebado, inverte os pares
-        cima = keys[pygame.K_w]
-        baixo = keys[pygame.K_s]
-        esquerda = keys[pygame.K_a]
-        direita = keys[pygame.K_d]
+        # WASD + setas direcionais
+        cima = keys[pygame.K_w] or keys[pygame.K_UP]
+        baixo = keys[pygame.K_s] or keys[pygame.K_DOWN]
+        esquerda = keys[pygame.K_a] or keys[pygame.K_LEFT]
+        direita = keys[pygame.K_d] or keys[pygame.K_RIGHT]
 
         if jogador.bebado:
             cima,baixo = baixo, cima
