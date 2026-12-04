@@ -7,11 +7,17 @@ from constant import SCREEN, WIDTH, HEIGHT, CLOCK, VEL_PLAYER, FPS
 from game_content.mapa import IMAGEM_MAPA
 from coletaveis import criar_item, coletar 
 from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
+from soundtrack.musica import musica_fundo, musica_slomo, MusicaDupla
 
 
 def rodar_jogo():
+    dt = 0
     #inicializa o pygame
     pygame.init()
+    pygame.mixer.init()
+
+
+    musica = MusicaDupla(musica_fundo, musica_slomo, volume=0.5, velocidade_fade=2.0)
 
     #posicoes livres em pixel, com item centralizado no tile
     posicoes_livres = []
@@ -62,8 +68,11 @@ def rodar_jogo():
         direita = keys[pygame.K_d] or keys[pygame.K_RIGHT]
 
         if jogador.bebado:
+            musica.trocar("lenta")
             cima,baixo = baixo, cima
             esquerda, direita = direita, esquerda
+        else:
+            musica.trocar("normal")
         
         #verifica se a tecla W, S, A ou D está pressionada e atualiza a direção do movimento do jogador
         if cima and "cima" not in lista_colisoes and "cima e esquerda" not in lista_colisoes and "cima e direita" not in lista_colisoes:
@@ -122,6 +131,11 @@ def rodar_jogo():
         if jogador.bebado:
             aviso = fonte.render("BÊBADO! Controles invertidos", True, (255, 100, 255))
             SCREEN.blit(aviso, (10,40))
+            #coloca o efeito de vinheta por cima da tela, com fade de 0.5 segundos
+            vinheta_bebado = pygame.image.load("imagens/vinheta_1366x768.png").convert_alpha()
+            SCREEN.blit(vinheta_bebado, (0, 0))
+
+            
 
         #VISUALIZAR COLISÃO PAREDES(so apagar dps)
         #for y in range(len(MATRIZ_MAPA)):
@@ -131,9 +145,7 @@ def rodar_jogo():
         
         #VISUALIZAR QUADRADO COLISÃO JOGADOR(so apagar dps)
         #pygame.draw.rect(SCREEN, (255, 0, 0), jogador.rect, 2)
-
+        musica.update(dt)
         #atualiza a tela
         pygame.display.flip()# Atualiza a tela
-
-        #controla o fps
-        CLOCK.tick(FPS)
+        dt = CLOCK.tick(FPS) / 1000  # tempo em segundos desde o último frame

@@ -71,6 +71,9 @@ class player():
         if agora > self.fim_turbo:
             self.vel = self.vel_normal
 
+
+
+
     
 
         
