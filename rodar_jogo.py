@@ -8,9 +8,12 @@ from game_content.mapa import IMAGEM_MAPA
 from coletaveis import criar_item, coletar 
 from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
 from soundtrack.musica import musica_fundo, musica_slomo, MusicaDupla
+from game_content.menu import menu_pausa
 
 
 def rodar_jogo():
+    # devolve (resultado, pontos). O resultado pode ser "perdeu", "reiniciar", "menu" ou "sair".
+    # quem decide o que fazer depois (mostrar game over, voltar ao menu...) e a main.py
     dt = 0
     #inicializa o pygame
     pygame.init()
@@ -50,8 +53,24 @@ def rodar_jogo():
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                pygame.quit()
-                return
+                pygame.mixer.stop()
+                return "sair", 0
+
+            #ESC abre o menu de pausa
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                inicio_pausa = pygame.time.get_ticks()
+                pygame.mixer.pause()
+                escolha = menu_pausa(SCREEN, CLOCK)
+                if escolha == "continuar":
+                    pygame.mixer.unpause()
+                    #o tempo parado nao conta nos efeitos (bebedeira e energetico)
+                    duracao_pausa = pygame.time.get_ticks() - inicio_pausa
+                    jogador.fim_bebedeira += duracao_pausa
+                    jogador.fim_turbo += duracao_pausa
+                else:
+                    #reiniciar, voltar ao menu ou sair
+                    pygame.mixer.stop()
+                    return escolha, sum(jogador.coletados.values())
 
         #desliga os efeitos dos coletavei quando o tempo acaba
         jogador.atualizar_efeitos()
@@ -92,8 +111,8 @@ def rodar_jogo():
         for inimigo in inimigos:
 
             if inimigo.rect.colliderect(jogador.rect):
-                print("Voce perdeu!")
-                return
+                pygame.mixer.stop()
+                return "perdeu", sum(jogador.coletados.values())
 
         #verifica se o jogador pegou algum coletavel e coloca um novo no lugar
         restantes = []
