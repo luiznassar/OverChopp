@@ -5,10 +5,52 @@ from game_content.movimentacao_personagem import player
 from game_content.movimentacao_inimigos import Inimigo
 from constant import SCREEN, WIDTH, HEIGHT, CLOCK, VEL_PLAYER, FPS
 from game_content.mapa import IMAGEM_MAPA
-from coletaveis import criar_item, coletar 
+from coletaveis import criar_item, coletar, carregar_icone, TextoFlutuante, TIPOS
 from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
 from soundtrack.musica import musica_fundo, musica_slomo, MusicaDupla
 from game_content.menu import menu_pausa
+
+
+def criar_painel(largura, altura):
+    #fundo semitransparente com cantos arredondados e borda fina
+    painel = pygame.Surface((largura, altura), pygame.SRCALPHA)
+    area = pygame.Rect(0, 0, largura, altura)
+    pygame.draw.rect(painel, (25, 12, 5, 190), area, border_radius=14)
+    pygame.draw.rect(painel, (230, 150, 50, 220), area, width=2, border_radius=14)
+    return painel
+
+
+#fundos do placar e do cronometro
+PAINEL_PLACAR = criar_painel(540, 48)
+PAINEL_TEMPO = criar_painel(140, 48)
+
+
+def desenhar_relogio(tela, centro_x, centro_y):
+    #icone de relogio desenhado com formas: circulo, botao e dois ponteiros
+    cor = (255, 255, 255)
+    pygame.draw.circle(tela, cor, (centro_x, centro_y), 13, 2)
+    pygame.draw.line(tela, cor, (centro_x, centro_y - 17), (centro_x, centro_y - 13), 2)
+    pygame.draw.line(tela, cor, (centro_x, centro_y), (centro_x, centro_y - 8), 2)
+    pygame.draw.line(tela, cor, (centro_x, centro_y), (centro_x + 6, centro_y), 2)
+
+
+def desenhar_placar(tela, jogador, icones, fonte, tempo_jogo):
+    #painel com o icone, o nome e a contagem de cada coletavel
+    tela.blit(PAINEL_PLACAR, (10, 6))
+    x = 22
+    for tipo in TIPOS:
+        tela.blit(icones[tipo.nome], (x, 14))
+        texto = tipo.titulo + ": " + str(jogador.coletados[tipo.nome])
+        tela.blit(fonte.render(texto, True, (255, 255, 255)), (x + 38, 21))
+        x += 175
+
+    #cronometro no canto direito, com o icone de relogio, no formato mm:ss
+    minutos = int(tempo_jogo // 60)
+    segundos = int(tempo_jogo % 60)
+    texto_tempo = str(minutos).zfill(2) + ":" + str(segundos).zfill(2)
+    tela.blit(PAINEL_TEMPO, (WIDTH - 160, 6))
+    desenhar_relogio(tela, WIDTH - 160 + 28, 30)
+    tela.blit(fonte.render(texto_tempo, True, (255, 255, 255)), (WIDTH - 160 + 54, 21))
 
 
 def rodar_jogo():
@@ -26,14 +68,14 @@ def rodar_jogo():
     posicoes_livres = []
     for linha in range(len(MATRIZ_MAPA)):
         for coluna in range(len(MATRIZ_MAPA[linha])):
-            if MATRIZ_MAPA[linha][coluna] == 0:                
+            if MATRIZ_MAPA[linha][coluna] == 0:
                 x = OFFSET_X + coluna * TAMANHO_TILE + (TAMANHO_TILE - 20) // 2
                 y = OFFSET_Y + linha * TAMANHO_TILE + (TAMANHO_TILE - 20) // 2
                 posicoes_livres.append((x, y))
 
     #cria o objeto player chamando a classe player e passando as posicoes iniciais do player na tela
     jogador = player(WIDTH // 2, (HEIGHT // 2) + 60)
-    
+
     # cria os tres inimigos
     inimigo1 = Inimigo(1, 2, "imagens/inimigo_1")
     inimigo2 = Inimigo(1, 24, "imagens/inimigo_2")
@@ -41,12 +83,23 @@ def rodar_jogo():
 
     # lista dos inimigos
     inimigos = [inimigo1, inimigo2, inimigo3]
-    
-    #cria os coletaveis e a fonte do placar
+
+    #cria os coletaveis e as fontes
     itens = []
     for i in range(8):
         itens.append(criar_item(posicoes_livres))
     fonte = pygame.font.SysFont(None, 28)
+    fonte_efeito = pygame.font.SysFont(None, 32)
+
+    #icones do placar, textos que sobem ao coletar e tempo de jogo
+    icones = {}
+    for tipo in TIPOS:
+        icones[tipo.nome] = carregar_icone(tipo, 32)
+    textos_flutuantes = []
+    tempo_jogo = 0
+
+    #carrega a vinheta uma vez so, antes do loop
+    vinheta_bebado = pygame.image.load("imagens/vinheta_1366x768.png").convert_alpha()
 
     #loop principal do jogo
     mapa = IMAGEM_MAPA
@@ -72,9 +125,9 @@ def rodar_jogo():
                     pygame.mixer.stop()
                     return escolha, sum(jogador.coletados.values())
 
-        #desliga os efeitos dos coletavei quando o tempo acaba
+        #desliga os efeitos dos coletaveis quando o tempo acaba
         jogador.atualizar_efeitos()
-        
+
         #pega o estado atual do teclado
         keys = pygame.key.get_pressed()
         lista_colisoes = colisao_paredes(jogador)
@@ -88,11 +141,11 @@ def rodar_jogo():
 
         if jogador.bebado:
             musica.trocar("lenta")
-            cima,baixo = baixo, cima
+            cima, baixo = baixo, cima
             esquerda, direita = direita, esquerda
         else:
             musica.trocar("normal")
-        
+
         #verifica se a tecla W, S, A ou D está pressionada e atualiza a direção do movimento do jogador
         if cima and "cima" not in lista_colisoes and "cima e esquerda" not in lista_colisoes and "cima e direita" not in lista_colisoes:
             jogador.movimentacao(0, -1)
@@ -102,7 +155,7 @@ def rodar_jogo():
             jogador.movimentacao(-1, 0)
         if direita and "direita" not in lista_colisoes and "cima e direita" not in lista_colisoes and "baixo e direita" not in lista_colisoes:
             jogador.movimentacao(1, 0)
-        
+
         # movimenta os tres inimigos
         for inimigo in inimigos:
             inimigo.movimentacao(jogador, inimigos)
@@ -119,11 +172,25 @@ def rodar_jogo():
         for item in itens:
             if jogador.rect.colliderect(item.rect):
                 coletar(jogador, item)
+                #cria o "+1" que sobe a partir do lugar do item
+                texto = "+1 " + item.titulo
+                textos_flutuantes.append(TextoFlutuante(texto, item.rect.centerx, item.rect.top, item.cor, fonte_efeito))
                 restantes.append(criar_item(posicoes_livres))
             else:
                 restantes.append(item)
         itens = restantes
-        
+
+        #atualiza os textos que sobem e tira os que ja sumiram
+        textos_ativos = []
+        for texto_flut in textos_flutuantes:
+            texto_flut.atualizar(dt)
+            if not texto_flut.acabou():
+                textos_ativos.append(texto_flut)
+        textos_flutuantes = textos_ativos
+
+        #soma o tempo de jogo (na pausa o loop para, entao ele nao conta)
+        tempo_jogo += dt
+
         #preenche a tela com a cor preta
         SCREEN.fill((0, 0, 0))
 
@@ -133,38 +200,29 @@ def rodar_jogo():
         #desenha os coletaveis
         for item in itens:
             item.desenhar(SCREEN)
-        
+
         #coloca o jogador na tela
         jogador.desenhar(SCREEN)
 
         # desenha os tres inimigos
         for inimigo in inimigos:
             inimigo.desenhar(SCREEN)
-        
-        #placar com a contagem de cada coletavel
-        texto = "Cerveja: " + str(jogador.coletados["cerveja"])
-        texto += "   Energético: " + str(jogador.coletados["energetico"])
-        texto += "   Espetinho: " + str(jogador.coletados["espetinho"])
-        SCREEN.blit(fonte.render(texto, True, (255, 255, 255)), (10, 10))
+
+        #desenha os "+1" por cima de tudo que esta no mapa
+        for texto_flut in textos_flutuantes:
+            texto_flut.desenhar(SCREEN)
+
+        #placar com icones e cronometro
+        desenhar_placar(SCREEN, jogador, icones, fonte, tempo_jogo)
 
         if jogador.bebado:
             aviso = fonte.render("BÊBADO! Controles invertidos", True, (255, 100, 255))
-            SCREEN.blit(aviso, (10,40))
-            #coloca o efeito de vinheta por cima da tela, com fade de 0.5 segundos
-            vinheta_bebado = pygame.image.load("imagens/vinheta_1366x768.png").convert_alpha()
+            SCREEN.blit(aviso, (10, 62))
+            #coloca o efeito de vinheta por cima da tela
             SCREEN.blit(vinheta_bebado, (0, 0))
 
-            
-
-        #VISUALIZAR COLISÃO PAREDES(so apagar dps)
-        #for y in range(len(MATRIZ_MAPA)):
-        #    for x in range(len(MATRIZ_MAPA[y])):
-        #        if MATRIZ_MAPA[y][x] == 1:
-        #            pygame.draw.rect(SCREEN, (0, 0, 255), (OFFSET_X + x * TAMANHO_TILE, OFFSET_Y + y * TAMANHO_TILE, TAMANHO_TILE, TAMANHO_TILE))
-        
-        #VISUALIZAR QUADRADO COLISÃO JOGADOR(so apagar dps)
-        #pygame.draw.rect(SCREEN, (255, 0, 0), jogador.rect, 2)
         musica.update(dt)
         #atualiza a tela
         pygame.display.flip()# Atualiza a tela
-        dt = CLOCK.tick(FPS) / 1000  # tempo em segundos desde o último frame
+        # tempo em segundos desde o último frame (limitado para nao dar salto depois de uma pausa)
+        dt = min(CLOCK.tick(FPS) / 1000, 0.1)
