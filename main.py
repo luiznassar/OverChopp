@@ -4,9 +4,38 @@ from constant import SCREEN, WIDTH, HEIGHT, CLOCK, VEL_PLAYER, FPS
 from rodar_jogo import rodar_jogo
 from soundtrack.musica import musica_fundo
 from colisoes import colisao_paredes
+from game_content.menu import menu_principal, tela_game_over
 
 
 pygame.init()
 pygame.mixer.init()
+pygame.display.set_caption("OverChopp")
 
-rodar_jogo()
+# estado atual do programa: "menu", "jogando" ou "sair"
+estado = "menu"
+
+while estado != "sair":
+
+    if estado == "menu":
+        escolha = menu_principal(SCREEN, CLOCK)
+        if escolha == "jogar":
+            estado = "jogando"
+        else:
+            estado = "sair"
+
+    elif estado == "jogando":
+        # roda uma partida; ela devolve como terminou e quantos itens foram coletados
+        resultado, pontos = rodar_jogo()
+
+        # se o jogador perdeu, mostra a tela de game over e usa a escolha dele
+        if resultado == "perdeu":
+            resultado = tela_game_over(SCREEN, CLOCK, pontos)
+
+        if resultado == "reiniciar":
+            estado = "jogando"
+        elif resultado == "menu":
+            estado = "menu"
+        else:
+            estado = "sair"
+
+pygame.quit()
