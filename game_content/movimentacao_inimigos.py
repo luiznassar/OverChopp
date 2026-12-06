@@ -1,7 +1,8 @@
 import pygame
 
-from constant import VEL_INIMIGO, LARGURA_INIMIGO, ALTURA_INIMIGO
+from constant import SCREEN, VEL_INIMIGO, LARGURA_INIMIGO, ALTURA_INIMIGO
 from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
+from constant import LARGURA_HITBOX_INIMIGO, ALTURA_HITBOX_INIMIGO
 
 # direcoes possiveis na matriz
 DIRECOES = [
@@ -92,7 +93,7 @@ class Inimigo:
         self.vel = VEL_INIMIGO
 
         self.rect = pygame.Rect(
-            0, 0, LARGURA_INIMIGO, ALTURA_INIMIGO
+            0, 0, LARGURA_HITBOX_INIMIGO, ALTURA_HITBOX_INIMIGO
         )
 
         self.rect.center = tile_para_pixel(linha, coluna)
@@ -137,7 +138,11 @@ class Inimigo:
     # desenha o inimigo na tela
     def desenhar(self, SCREEN):
 
-        SCREEN.blit(self.imagem, self.rect)
+        rect_imagem = self.imagem.get_rect(
+            center=self.rect.center
+        )
+
+        SCREEN.blit(self.imagem, rect_imagem)
 
     #impede que inimigos parem um na frente do outro
     def identificar_bloqueados(self, inimigos):
