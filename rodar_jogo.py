@@ -7,7 +7,7 @@ from constant import SCREEN, WIDTH, HEIGHT, CLOCK, VEL_PLAYER, FPS
 from game_content.mapa import IMAGEM_MAPA
 from coletaveis import criar_item, coletar, carregar_icone, TextoFlutuante, TIPOS
 from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
-from soundtrack.musica import musica_fundo, musica_slomo, MusicaDupla
+from soundtrack.musica import musica_fundo, musica_slomo, MusicaDupla, efeito_click, efeito_drink, efeito_comer
 from game_content.menu import menu_pausa
 from game_content.sistema_de_vida import SistemaVida
 
