@@ -31,3 +31,6 @@ VIDA_PLAYER = 3
 #tempo que não pode morrer depois de tomar dano 
 TEMPO_INVENCIVEL = 2000 
 
+#duracao da bebedeira
+DURACAO_BEBEDEIRA = 2500
+

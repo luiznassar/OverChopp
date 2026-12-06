@@ -79,6 +79,8 @@ def rodar_jogo():
 
     #cria o sistema de vida do jogador (comeca com 3 vidas)
     vida = SistemaVida()
+    #o jogador guarda o sistema de vida, para o espetinho conseguir curar
+    jogador.vida = vida
 
     # cria os tres inimigos
     inimigo1 = Inimigo(1, 2, "imagens/inimigo_1")
@@ -152,7 +154,7 @@ def rodar_jogo():
         else:
             musica.trocar("normal")
 
-        #verifica se a tecla W, S, A ou D está pressionada e atualiza a direção do movimento do jogador
+        #verifica se a tecla W/seta cima, S/seta baixo, A/seta esquerda ou D/seta dreita está pressionada e atualiza a direção do movimento do jogador
         if cima and "cima" not in lista_colisoes and "cima e esquerda" not in lista_colisoes and "cima e direita" not in lista_colisoes:
             jogador.movimentacao(0, -1)
         if baixo and "baixo" not in lista_colisoes and "baixo e esquerda" not in lista_colisoes and "baixo e direita" not in lista_colisoes:
@@ -192,11 +194,9 @@ def rodar_jogo():
         restantes = []
         for item in itens:
             if jogador.rect.colliderect(item.rect):
+                #o efeito de cada item esta no aplicar_efeito dele
                 coletar(jogador, item)
-                #o espetinho tambem recupera 1 vida (sem passar de 3)
-                if item.nome == "espetinho":
-                    vida.ganhar_vida()
-                #cria o "+1" que sobe a partir do lugar do item
+                #cria um "+1" que sobe a partir do lugar do item
                 texto = "+1 " + item.titulo
                 textos_flutuantes.append(TextoFlutuante(texto, item.rect.centerx, item.rect.top, item.cor, fonte_efeito))
                 restantes.append(criar_item(posicoes_livres))
@@ -251,6 +251,6 @@ def rodar_jogo():
 
         musica.update(dt)
         #atualiza a tela
-        pygame.display.flip()# Atualiza a tela
+        pygame.display.flip()
         # tempo em segundos desde o último frame (limitado para nao dar salto depois de uma pausa)
         dt = min(CLOCK.tick(FPS) / 1000, 0.1)
