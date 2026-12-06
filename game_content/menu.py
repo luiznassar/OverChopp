@@ -185,10 +185,10 @@ def tela_instrucoes(tela, relogio, fundo=None):
 
     linhas = [
         "Setas ou WASD: mover o personagem",
-        "Fuja dos inimigos: encostar em um deles é game over",
+        "Fuja dos inimigos: você tem 3 vidas",
         "Cerveja: 3 doses deixam você bêbado (controles invertidos)",
         "Energético: velocidade extra por 5 segundos",
-        "Espetinho: tira a bebedeira",
+        "Espetinho: tira a bebedeira e recupera 1 vida",
         "ESC: pausar o jogo",
     ]
 
