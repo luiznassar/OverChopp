@@ -9,6 +9,7 @@ from coletaveis import criar_item, coletar, carregar_icone, TextoFlutuante, TIPO
 from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
 from soundtrack.musica import musica_fundo, musica_slomo, MusicaDupla
 from game_content.menu import menu_pausa
+from game_content.sistema_de_vida import SistemaVida
 
 
 def criar_painel(largura, altura):
@@ -76,6 +77,9 @@ def rodar_jogo():
     #cria o objeto player chamando a classe player e passando as posicoes iniciais do player na tela
     jogador = player(WIDTH // 2, (HEIGHT // 2) + 60)
 
+    #cria o sistema de vida do jogador (comeca com 3 vidas)
+    vida = SistemaVida()
+
     # cria os tres inimigos
     inimigo1 = Inimigo(1, 2, "imagens/inimigo_1")
     inimigo2 = Inimigo(1, 24, "imagens/inimigo_2")
@@ -120,6 +124,8 @@ def rodar_jogo():
                     duracao_pausa = pygame.time.get_ticks() - inicio_pausa
                     jogador.fim_bebedeira += duracao_pausa
                     jogador.fim_turbo += duracao_pausa
+                    #o tempo parado tambem nao gasta a invencibilidade
+                    vida.ultimo_dano += duracao_pausa
                 else:
                     #reiniciar, voltar ao menu ou sair
                     pygame.mixer.stop()
@@ -164,14 +170,32 @@ def rodar_jogo():
         for inimigo in inimigos:
 
             if inimigo.rect.colliderect(jogador.rect):
-                pygame.mixer.stop()
-                return "perdeu", sum(jogador.coletados.values())
+                #o toque so tira vida se o jogador nao estiver invencivel
+                if vida.levar_dano():
+                    #volta o jogador para a posicao inicial (os itens coletados continuam)
+                    jogador.rect.x = WIDTH // 2
+                    jogador.rect.y = (HEIGHT // 2) + 60
+                    #recria os inimigos nas posicoes iniciais
+                    inimigo1 = Inimigo(1, 2, "imagens/inimigo_1")
+                    inimigo2 = Inimigo(1, 24, "imagens/inimigo_2")
+                    inimigo3 = Inimigo(14, 24, "imagens/inimigo_3")
+                    inimigos = [inimigo1, inimigo2, inimigo3]
+                    #para de verificar, porque os inimigos foram trocados
+                    break
+
+        #se as vidas acabaram, o jogo termina como antes
+        if not vida.estar_vivo():
+            pygame.mixer.stop()
+            return "perdeu", sum(jogador.coletados.values())
 
         #verifica se o jogador pegou algum coletavel e coloca um novo no lugar
         restantes = []
         for item in itens:
             if jogador.rect.colliderect(item.rect):
                 coletar(jogador, item)
+                #o espetinho tambem recupera 1 vida (sem passar de 3)
+                if item.nome == "espetinho":
+                    vida.ganhar_vida()
                 #cria o "+1" que sobe a partir do lugar do item
                 texto = "+1 " + item.titulo
                 textos_flutuantes.append(TextoFlutuante(texto, item.rect.centerx, item.rect.top, item.cor, fonte_efeito))
@@ -201,8 +225,9 @@ def rodar_jogo():
         for item in itens:
             item.desenhar(SCREEN)
 
-        #coloca o jogador na tela
-        jogador.desenhar(SCREEN)
+        #coloca o jogador na tela (enquanto esta invencivel, ele pisca)
+        if vida.mostrar_jogador():
+            jogador.desenhar(SCREEN)
 
         # desenha os tres inimigos
         for inimigo in inimigos:
@@ -214,6 +239,9 @@ def rodar_jogo():
 
         #placar com icones e cronometro
         desenhar_placar(SCREEN, jogador, icones, fonte, tempo_jogo)
+
+        #coracoes das vidas, a esquerda do cronometro
+        vida.desenhar(SCREEN)
 
         if jogador.bebado:
             aviso = fonte.render("BÊBADO! Controles invertidos", True, (255, 100, 255))
