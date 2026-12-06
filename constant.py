@@ -24,3 +24,10 @@ CLOCK = pygame.time.Clock()
 
 #velocidade do jogo
 FPS = 60
+
+#quantidade de vida do jogador
+VIDA_PLAYER = 3
+
+#tempo que não pode morrer depois de tomar dano 
+TEMPO_INVENCIVEL = 2000 
+
