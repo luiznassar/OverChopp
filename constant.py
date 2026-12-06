@@ -1,13 +1,14 @@
 import pygame
 
 #velocidade player
-VEL_PLAYER = 5
+VEL_PLAYER = 4
 
 #velocidade inimigos
-VEL_INIMIGO = 3
+VEL_INIMIGO = 2
 
 #tamangho inimigos
-TAMANHO_INIMIGO = 32
+LARGURA_INIMIGO = 32
+ALTURA_INIMIGO = 46
 
 #largura tela
 WIDTH = 1366
