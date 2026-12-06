@@ -1,5 +1,7 @@
 import pygame
 from constant import VIDA_PLAYER, TEMPO_INVENCIVEL, WIDTH
+from random import randint
+from soundtrack.musica import grunhido1, grunhido2, grunhido3, grunhido4
 
 #tamanho e posicao do painel dos coracoes
 #ele fica a esquerda do cronometro do placar, que comeca em WIDTH - 160
@@ -31,6 +33,9 @@ class SistemaVida:
         return False
 
     def levar_dano(self):
+        #toca um grunhido aleatorio
+        grunhido = [grunhido1, grunhido2, grunhido3, grunhido4][randint(0, 3)]
+        pygame.mixer.Sound(grunhido).play()
         #se esta invencivel, o toque do inimigo nao tira vida
         if self.estar_invencivel():
             return False

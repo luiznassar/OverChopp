@@ -2,7 +2,7 @@ import pygame
 from game_content.movimentacao_personagem import player
 from constant import SCREEN, WIDTH, HEIGHT, CLOCK, VEL_PLAYER, FPS
 from rodar_jogo import rodar_jogo
-from soundtrack.musica import musica_fundo
+from soundtrack.musica import musica_fundo, vidro, efeito_click, efeito_drink, efeito_comer, MusicaDupla, restaurante
 from colisoes import colisao_paredes
 from game_content.menu import menu_principal, tela_game_over
 

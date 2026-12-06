@@ -5,6 +5,12 @@ efeito_click = "soundtrack/click.mp3"
 efeito_drink = "soundtrack/drink.wav"
 efeito_comer = "soundtrack/comer.wav"
 efeito_gameover = "soundtrack/game_over.wav" 
+grunhido1 = "soundtrack/grunhido1.wav"
+grunhido2 = "soundtrack/grunhido2.wav"
+grunhido3 = "soundtrack/grunhido3.wav"
+grunhido4 = "soundtrack/grunhido4.wav"
+vidro = "soundtrack/vidro_quebrando.wav"
+restaurante = "soundtrack/restaurante.mp3"
 class MusicaDupla:
     def __init__(self, caminho_normal, caminho_lenta, volume=0.5, velocidade_fade=2.0):
         # reserva 2 canais pra musica

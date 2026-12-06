@@ -2,7 +2,7 @@
 # Este arquivo fica em game_content/menu.py
 import os
 import pygame
-from soundtrack.musica import MusicaDupla, musica_fundo, musica_slomo, efeito_click, efeito_drink, efeito_comer, efeito_gameover
+from soundtrack.musica import MusicaDupla, musica_fundo, musica_slomo, efeito_click, efeito_drink, efeito_comer, efeito_gameover, restaurante, vidro
 
 # Cores
 DOURADO = (255, 190, 40)
