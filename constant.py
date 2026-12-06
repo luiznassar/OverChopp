@@ -6,9 +6,13 @@ VEL_PLAYER = 4
 #velocidade inimigos
 VEL_INIMIGO = 2
 
-#tamangho inimigos
+#tamanho visual dos inimigos
 LARGURA_INIMIGO = 32
 ALTURA_INIMIGO = 46
+
+# tamanho da hitbox dos inimigos
+LARGURA_HITBOX_INIMIGO = 18
+ALTURA_HITBOX_INIMIGO = 18
 
 #largura tela
 WIDTH = 1366
