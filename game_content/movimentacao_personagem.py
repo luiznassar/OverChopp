@@ -6,8 +6,15 @@ class player():
     def __init__(self, x, y):
         #velocidade do player
         self.vel = VEL_PLAYER
+        self.vel_normal = VEL_PLAYER
+        #efeitos dos coletaveis
+        self.bebado = False
+        self.doses = 0
+        self.fim_bebedeira = 0
+        self.fim_turbo = 0
+        self.coletados = {"cerveja": 0, "energetico": 0, "espetinho": 0}
         #caixa de colisao player
-        self.rect = pygame.Rect(x, y, 23, 20)
+        self.rect = pygame.Rect(x, y, 23, 30)
         #imagens do player
         self.direita = pygame.image.load("imagens/personagem_direita.png").convert_alpha()
         #redimensiona a imagem do player para o tamanho da caixa de colisao
@@ -41,6 +48,31 @@ class player():
             self.imagem = self.baixo
         elif dy < 0:
             self.imagem = self.cima
+
+
+    def embriagar(self):
+        self.bebado = True
+        self.doses = 0
+        self.fim_bebedeira = pygame.time.get_ticks() + 5000
+
+    def acelerar(self):
+        self.vel = self.vel_normal + 2
+        self.fim_turbo = pygame.time.get_ticks() + 5000
+
+    def curar(self):
+        self.bebado = False
+        self.doses = 0
+        self.fim_bebedeira = 0
+
+    def atualizar_efeitos(self):
+        agora = pygame.time.get_ticks()
+        if agora > self.fim_bebedeira:
+            self.bebado = False
+        if agora > self.fim_turbo:
+            self.vel = self.vel_normal
+
+
+
 
     
 
