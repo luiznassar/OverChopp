@@ -1,5 +1,6 @@
 import pygame
 import random
+from constant import DURACAO_BEBEDEIRA
 
 #tamanho em que as imagens aparecem na tela
 TAMANHO_IMAGEM = 50
@@ -37,7 +38,8 @@ class Cerveja(Coletavel):
 
     def aplicar_efeito(self, jogador):
         if jogador.bebado:
-            jogador.fim_bebedeira = pygame.time.get_ticks() + 5000
+            #ja esta bebado: a cerveja renova o tempo da bebedeira
+            jogador.fim_bebedeira = pygame.time.get_ticks() + DURACAO_BEBEDEIRA
         else:
             jogador.doses += 1
             if jogador.doses >= 3:
@@ -61,7 +63,8 @@ class Espetinho(Coletavel):
     arquivo = "imagens/coletavel-espetinho.png"
 
     def aplicar_efeito(self, jogador):
-        jogador.curar()
+        #o espetinho so recupera uma vida (o sistema de vida fica guardado no jogador)
+        jogador.vida.ganhar_vida()
 
 
 #lista com os tipos de coletavel, usada no sorteio e no placar

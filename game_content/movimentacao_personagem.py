@@ -1,5 +1,5 @@
 import pygame
-from constant import VEL_PLAYER, WIDTH, HEIGHT, SCREEN
+from constant import VEL_PLAYER, WIDTH, HEIGHT, SCREEN, DURACAO_BEBEDEIRA
 
 class player():
     #funcao que define o respectivo objeto "player"
@@ -53,16 +53,11 @@ class player():
     def embriagar(self):
         self.bebado = True
         self.doses = 0
-        self.fim_bebedeira = pygame.time.get_ticks() + 5000
+        self.fim_bebedeira = pygame.time.get_ticks() + DURACAO_BEBEDEIRA
 
     def acelerar(self):
         self.vel = self.vel_normal + 2
         self.fim_turbo = pygame.time.get_ticks() + 5000
-
-    def curar(self):
-        self.bebado = False
-        self.doses = 0
-        self.fim_bebedeira = 0
 
     def atualizar_efeitos(self):
         agora = pygame.time.get_ticks()
