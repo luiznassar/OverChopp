@@ -2,6 +2,7 @@
 # Este arquivo fica em game_content/menu.py
 import os
 import pygame
+from soundtrack.musica import MusicaDupla, musica_fundo, musica_slomo, efeito_click, efeito_drink, efeito_comer, efeito_gameover
 
 # Cores
 DOURADO = (255, 190, 40)
@@ -122,13 +123,14 @@ def rodar_menu(tela, relogio, titulo, opcoes, logo=None, fundo=None,
         retangulos.append(sup.get_rect(center=posicoes[i]).inflate(70, 24))
 
     selecionada = 0
-
     while True:
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
                 return opcoes[-1]
 
             if evento.type == pygame.KEYDOWN:
+                #tocar efeito de click ao passar o mouse por cima da opcao selecionada
+                pygame.mixer.Sound(efeito_click).play()
                 if evento.key in (pygame.K_UP, pygame.K_w):
                     selecionada = (selecionada - 1) % len(opcoes)
                 elif evento.key in (pygame.K_DOWN, pygame.K_s):
@@ -251,6 +253,7 @@ def menu_pausa(tela, relogio):
 
 
 def tela_game_over(tela, relogio, pontos=None):
+    pygame.mixer.Sound(efeito_gameover).play()
     """
     Tela de game over. Devolve "reiniciar", "menu" ou "sair".
     pontos: quantidade de itens coletados (aparece abaixo do titulo).

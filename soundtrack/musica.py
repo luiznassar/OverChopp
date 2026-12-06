@@ -1,7 +1,10 @@
 import pygame
 musica_fundo = "soundtrack/trilha_sonora_jogo.wav"
 musica_slomo = "soundtrack/musica_bebado.wav"
-
+efeito_click = "soundtrack/click.mp3"
+efeito_drink = "soundtrack/drink.wav"
+efeito_comer = "soundtrack/comer.wav"
+efeito_gameover = "soundtrack/game_over.wav" 
 class MusicaDupla:
     def __init__(self, caminho_normal, caminho_lenta, volume=0.5, velocidade_fade=2.0):
         # reserva 2 canais pra musica

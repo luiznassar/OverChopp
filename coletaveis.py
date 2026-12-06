@@ -1,5 +1,6 @@
 import pygame
 import random
+from soundtrack.musica import efeito_drink, efeito_comer
 from constant import DURACAO_BEBEDEIRA
 
 #tamanho em que as imagens aparecem na tela
@@ -37,6 +38,8 @@ class Cerveja(Coletavel):
     arquivo = "imagens/coletavel-cerveja.png"
 
     def aplicar_efeito(self, jogador):
+        #tocar efeito de beber cerveja
+        pygame.mixer.Sound(efeito_drink).play()
         if jogador.bebado:
             #ja esta bebado: a cerveja renova o tempo da bebedeira
             jogador.fim_bebedeira = pygame.time.get_ticks() + DURACAO_BEBEDEIRA
@@ -53,6 +56,8 @@ class Energetico(Coletavel):
     arquivo = "imagens/coletavel-energetico.png"
 
     def aplicar_efeito(self, jogador):
+        #tocar efeito de beber energetico
+        pygame.mixer.Sound(efeito_drink).play()
         jogador.acelerar()
 
 
@@ -63,6 +68,8 @@ class Espetinho(Coletavel):
     arquivo = "imagens/coletavel-espetinho.png"
 
     def aplicar_efeito(self, jogador):
+        #tocar efeito de comer espetinho
+        pygame.mixer.Sound(efeito_comer).play()
         #o espetinho so recupera uma vida (o sistema de vida fica guardado no jogador)
         jogador.vida.ganhar_vida()
 
