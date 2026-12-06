@@ -7,7 +7,7 @@ from constant import SCREEN, WIDTH, HEIGHT, CLOCK, VEL_PLAYER, FPS
 from game_content.mapa import IMAGEM_MAPA
 from coletaveis import criar_item, coletar, carregar_icone, TextoFlutuante, TIPOS
 from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
-from soundtrack.musica import musica_fundo, musica_slomo, MusicaDupla, efeito_click, efeito_drink, efeito_comer
+from soundtrack.musica import musica_fundo, musica_slomo, MusicaDupla, efeito_click, efeito_drink, efeito_comer, vidro
 from game_content.menu import menu_pausa
 from game_content.sistema_de_vida import SistemaVida
 
@@ -62,9 +62,6 @@ def rodar_jogo():
     pygame.init()
     pygame.mixer.init()
 
-
-    musica = MusicaDupla(musica_fundo, musica_slomo, volume=0.5, velocidade_fade=2.0)
-
     #posicoes livres em pixel, com item centralizado no tile
     posicoes_livres = []
     for linha in range(len(MATRIZ_MAPA)):
@@ -109,6 +106,13 @@ def rodar_jogo():
 
     #loop principal do jogo
     mapa = IMAGEM_MAPA
+    #para a musica que estava tocando no menu, se houver
+    pygame.mixer.stop()
+    #toca efeito vidro
+    pygame.mixer.Sound(vidro).play()
+    #espera 1 segundo antes de comecar o jogo, para o jogador se preparar
+    pygame.time.delay(2000)
+    musica = MusicaDupla(musica_fundo, musica_slomo, volume=0.9, velocidade_fade=2.0)
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
