@@ -19,7 +19,7 @@ while estado != "sair":
     if estado == "menu":
             # toca a musica do menu
         pygame.mixer.music.load("soundtrack/musica_menu.mp3")
-        pygame.mixer.music.set_volume(0.8)
+        pygame.mixer.music.set_volume(1.0)
         pygame.mixer.music.play(-1)
 
         escolha = menu_principal(SCREEN, CLOCK)
