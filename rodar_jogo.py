@@ -113,6 +113,8 @@ def rodar_jogo():
     #espera 1 segundo antes de comecar o jogo, para o jogador se preparar
     pygame.time.delay(2000)
     musica = MusicaDupla(musica_fundo, musica_slomo, volume=0.9, velocidade_fade=2.0)
+    vel_inimigos_aumentada = False  # flag para controlar se a velocidade dos inimigos já foi aumentada
+    aumento_vel = 0  # variável para armazenar o aumento de velocidade dos inimigos
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -150,6 +152,15 @@ def rodar_jogo():
         baixo = keys[pygame.K_s] or keys[pygame.K_DOWN]
         esquerda = keys[pygame.K_a] or keys[pygame.K_LEFT]
         direita = keys[pygame.K_d] or keys[pygame.K_RIGHT]
+        #a cada 60 segundos a velocidade dos inimigos aumenta em 0.5 uma vez, para aumentar a dificuldade do jogo
+        if int(tempo_jogo) % 60 == 0 and int(tempo_jogo) > 0:
+            if not vel_inimigos_aumentada:
+                for inimigo in inimigos:
+                    inimigo.vel += 0.5  # aumenta a velocidade dos inimigos a cada minuto
+                aumento_vel += 0.5
+                vel_inimigos_aumentada = True
+        else:
+            vel_inimigos_aumentada = False
 
         if jogador.bebado:
             musica.trocar("lenta")
@@ -187,6 +198,9 @@ def rodar_jogo():
                     inimigo3 = Inimigo(26, 57, "imagens/inimigo_3")
                     inimigos = [inimigo1, inimigo2, inimigo3]
                     #para de verificar, porque os inimigos foram trocados
+                    #atualiza a velocidade dos inimigos com o aumento acumulado, caso tenha passado 1 minuto ou mais
+                    for inimigo in inimigos:
+                        inimigo.vel += aumento_vel
                     break
 
         #se as vidas acabaram, o jogo termina como antes
