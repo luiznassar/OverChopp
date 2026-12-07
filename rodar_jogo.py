@@ -5,52 +5,180 @@ from game_content.movimentacao_personagem import player
 from game_content.movimentacao_inimigos import Inimigo
 from constant import SCREEN, WIDTH, HEIGHT, CLOCK, VEL_PLAYER, FPS
 from game_content.mapa import IMAGEM_MAPA
-from coletaveis import Coletavel, Cerveja, Energetico, Espetinho 
+from coletaveis import criar_item, coletar, carregar_icone, TextoFlutuante, TIPOS
 from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
+from soundtrack.musica import musica_fundo, musica_slomo, MusicaDupla, efeito_click, efeito_drink, efeito_comer, vidro
+from game_content.menu import menu_pausa
+from game_content.sistema_de_vida import SistemaVida
+
+
+def criar_painel(largura, altura):
+    #fundo semitransparente com cantos arredondados e borda fina
+    painel = pygame.Surface((largura, altura), pygame.SRCALPHA)
+    area = pygame.Rect(0, 0, largura, altura)
+    pygame.draw.rect(painel, (25, 12, 5, 190), area, border_radius=14)
+    pygame.draw.rect(painel, (230, 150, 50, 220), area, width=2, border_radius=14)
+    return painel
+
+
+#fundos do placar e do cronometro
+PAINEL_PLACAR = criar_painel(540, 48)
+PAINEL_TEMPO = criar_painel(140, 48)
+
+
+def desenhar_relogio(tela, centro_x, centro_y):
+    #icone de relogio desenhado com formas: circulo, botao e dois ponteiros
+    cor = (255, 255, 255)
+    pygame.draw.circle(tela, cor, (centro_x, centro_y), 13, 2)
+    pygame.draw.line(tela, cor, (centro_x, centro_y - 17), (centro_x, centro_y - 13), 2)
+    pygame.draw.line(tela, cor, (centro_x, centro_y), (centro_x, centro_y - 8), 2)
+    pygame.draw.line(tela, cor, (centro_x, centro_y), (centro_x + 6, centro_y), 2)
+
+
+def desenhar_placar(tela, jogador, icones, fonte, tempo_jogo):
+    #painel com o icone, o nome e a contagem de cada coletavel
+    tela.blit(PAINEL_PLACAR, (10, 6))
+    x = 22
+    for tipo in TIPOS:
+        tela.blit(icones[tipo.nome], (x, 14))
+        texto = tipo.titulo + ": " + str(jogador.coletados[tipo.nome])
+        tela.blit(fonte.render(texto, True, (255, 255, 255)), (x + 38, 21))
+        x += 175
+
+    #cronometro no canto direito, com o icone de relogio, no formato mm:ss
+    minutos = int(tempo_jogo // 60)
+    segundos = int(tempo_jogo % 60)
+    texto_tempo = str(minutos).zfill(2) + ":" + str(segundos).zfill(2)
+    tela.blit(PAINEL_TEMPO, (WIDTH - 160, 6))
+    desenhar_relogio(tela, WIDTH - 160 + 28, 30)
+    tela.blit(fonte.render(texto_tempo, True, (255, 255, 255)), (WIDTH - 160 + 54, 21))
 
 
 def rodar_jogo():
+    # devolve (resultado, pontos). O resultado pode ser "perdeu", "reiniciar", "menu" ou "sair".
+    # quem decide o que fazer depois (mostrar game over, voltar ao menu...) e a main.py
+    dt = 0
     #inicializa o pygame
     pygame.init()
-    
+    pygame.mixer.init()
+
+    #posicoes livres em pixel, com item centralizado no tile
     posicoes_livres = []
-    for y in range(len(MATRIZ_MAPA)):
-        for x in range(len(MATRIZ_MAPA[y])):
-            if MATRIZ_MAPA[y][x] == 0:
+    for linha in range(len(MATRIZ_MAPA)):
+        for coluna in range(len(MATRIZ_MAPA[linha])):
+            if MATRIZ_MAPA[linha][coluna] == 0:
+                x = OFFSET_X + coluna * TAMANHO_TILE + (TAMANHO_TILE - 20) // 2
+                y = OFFSET_Y + linha * TAMANHO_TILE + (TAMANHO_TILE - 20) // 2
                 posicoes_livres.append((x, y))
+
     #cria o objeto player chamando a classe player e passando as posicoes iniciais do player na tela
     jogador = player(WIDTH // 2, (HEIGHT // 2) + 60)
-    
+
+    #cria o sistema de vida do jogador (comeca com 3 vidas)
+    vida = SistemaVida()
+    #o jogador guarda o sistema de vida, para o espetinho conseguir curar
+    jogador.vida = vida
+
     # cria os tres inimigos
-    inimigo1 = Inimigo(1, 2, "imagens/inimigo_1")
-    inimigo2 = Inimigo(1, 24, "imagens/inimigo_2")
-    inimigo3 = Inimigo(14, 24, "imagens/inimigo_3")
+    inimigo1 = Inimigo(8, 6, "imagens/inimigo_1")
+    inimigo2 = Inimigo(8, 57, "imagens/inimigo_2")
+    inimigo3 = Inimigo(26, 57, "imagens/inimigo_3")
 
     # lista dos inimigos
     inimigos = [inimigo1, inimigo2, inimigo3]
-    
+
+    #cria os coletaveis e as fontes
+    itens = []
+    for i in range(8):
+        itens.append(criar_item(posicoes_livres))
+    fonte = pygame.font.SysFont(None, 28)
+    fonte_efeito = pygame.font.SysFont(None, 32)
+
+    #icones do placar, textos que sobem ao coletar e tempo de jogo
+    icones = {}
+    for tipo in TIPOS:
+        icones[tipo.nome] = carregar_icone(tipo, 32)
+    textos_flutuantes = []
+    tempo_jogo = 0
+
+    #carrega a vinheta uma vez so, antes do loop
+    vinheta_bebado = pygame.image.load("imagens/vinheta_1366x768.png").convert_alpha()
+
     #loop principal do jogo
     mapa = IMAGEM_MAPA
+    #para a musica que estava tocando no menu, se houver
+    pygame.mixer.stop()
+    #toca efeito vidro
+    pygame.mixer.Sound(vidro).play()
+    #espera 1 segundo antes de comecar o jogo, para o jogador se preparar
+    pygame.time.delay(2000)
+    musica = MusicaDupla(musica_fundo, musica_slomo, volume=0.9, velocidade_fade=2.0)
+    vel_inimigos_aumentada = False  # flag para controlar se a velocidade dos inimigos já foi aumentada
+    aumento_vel = 0  # variável para armazenar o aumento de velocidade dos inimigos
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                pygame.quit()
-                return
-        
+                pygame.mixer.stop()
+                return "sair", 0
+
+            #ESC abre o menu de pausa
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                inicio_pausa = pygame.time.get_ticks()
+                pygame.mixer.pause()
+                escolha = menu_pausa(SCREEN, CLOCK)
+                if escolha == "continuar":
+                    pygame.mixer.unpause()
+                    #o tempo parado nao conta nos efeitos (bebedeira e energetico)
+                    duracao_pausa = pygame.time.get_ticks() - inicio_pausa
+                    jogador.fim_bebedeira += duracao_pausa
+                    jogador.fim_turbo += duracao_pausa
+                    #o tempo parado tambem nao gasta a invencibilidade
+                    vida.ultimo_dano += duracao_pausa
+                else:
+                    #reiniciar, voltar ao menu ou sair
+                    pygame.mixer.stop()
+                    return escolha, sum(jogador.coletados.values())
+
+        #desliga os efeitos dos coletaveis quando o tempo acaba
+        jogador.atualizar_efeitos()
+
         #pega o estado atual do teclado
         keys = pygame.key.get_pressed()
         lista_colisoes = colisao_paredes(jogador)
-        
-        #verifica se a tecla W, S, A ou D está pressionada e atualiza a direção do movimento do jogador
-        if keys[pygame.K_w] and "cima" not in lista_colisoes and "cima e esquerda" not in lista_colisoes and "cima e direita" not in lista_colisoes:
+
+        #guarda as teclas em variaveis e, se estiver bebado, inverte os pares
+        # WASD + setas direcionais
+        cima = keys[pygame.K_w] or keys[pygame.K_UP]
+        baixo = keys[pygame.K_s] or keys[pygame.K_DOWN]
+        esquerda = keys[pygame.K_a] or keys[pygame.K_LEFT]
+        direita = keys[pygame.K_d] or keys[pygame.K_RIGHT]
+        #a cada 60 segundos a velocidade dos inimigos aumenta em 0.5 uma vez, para aumentar a dificuldade do jogo
+        if int(tempo_jogo) % 60 == 0 and int(tempo_jogo) > 0:
+            if not vel_inimigos_aumentada:
+                for inimigo in inimigos:
+                    inimigo.vel += 0.5  # aumenta a velocidade dos inimigos a cada minuto
+                aumento_vel += 0.5
+                vel_inimigos_aumentada = True
+        else:
+            vel_inimigos_aumentada = False
+
+        if jogador.bebado:
+            musica.trocar("lenta")
+            cima, baixo = baixo, cima
+            esquerda, direita = direita, esquerda
+        else:
+            musica.trocar("normal")
+
+        #verifica se a tecla W/seta cima, S/seta baixo, A/seta esquerda ou D/seta dreita está pressionada e atualiza a direção do movimento do jogador
+        if cima and "cima" not in lista_colisoes and "cima e esquerda" not in lista_colisoes and "cima e direita" not in lista_colisoes:
             jogador.movimentacao(0, -1)
-        if keys[pygame.K_s] and "baixo" not in lista_colisoes and "baixo e esquerda" not in lista_colisoes and "baixo e direita" not in lista_colisoes:
+        if baixo and "baixo" not in lista_colisoes and "baixo e esquerda" not in lista_colisoes and "baixo e direita" not in lista_colisoes:
             jogador.movimentacao(0, 1)
-        if keys[pygame.K_a] and "esquerda" not in lista_colisoes and "cima e esquerda" not in lista_colisoes and "baixo e esquerda" not in lista_colisoes:
+        if esquerda and "esquerda" not in lista_colisoes and "cima e esquerda" not in lista_colisoes and "baixo e esquerda" not in lista_colisoes:
             jogador.movimentacao(-1, 0)
-        if keys[pygame.K_d] and "direita" not in lista_colisoes and "cima e direita" not in lista_colisoes and "baixo e direita" not in lista_colisoes:
+        if direita and "direita" not in lista_colisoes and "cima e direita" not in lista_colisoes and "baixo e direita" not in lista_colisoes:
             jogador.movimentacao(1, 0)
-        
+
         # movimenta os tres inimigos
         for inimigo in inimigos:
             inimigo.movimentacao(jogador, inimigos)
@@ -59,34 +187,88 @@ def rodar_jogo():
         for inimigo in inimigos:
 
             if inimigo.rect.colliderect(jogador.rect):
-                print("Voce perdeu!")
-                return
-        
+                #o toque so tira vida se o jogador nao estiver invencivel
+                if vida.levar_dano():
+                    #volta o jogador para a posicao inicial (os itens coletados continuam)
+                    jogador.rect.x = WIDTH // 2
+                    jogador.rect.y = (HEIGHT // 2) + 60
+                    #recria os inimigos nas posicoes iniciais
+                    inimigo1 = Inimigo(8, 6, "imagens/inimigo_1")
+                    inimigo2 = Inimigo(8, 57, "imagens/inimigo_2")
+                    inimigo3 = Inimigo(26, 57, "imagens/inimigo_3")
+                    inimigos = [inimigo1, inimigo2, inimigo3]
+                    #para de verificar, porque os inimigos foram trocados
+                    #atualiza a velocidade dos inimigos com o aumento acumulado, caso tenha passado 1 minuto ou mais
+                    for inimigo in inimigos:
+                        inimigo.vel += aumento_vel
+                    break
+
+        #se as vidas acabaram, o jogo termina como antes
+        if not vida.estar_vivo():
+            pygame.mixer.stop()
+            return "perdeu", sum(jogador.coletados.values())
+
+        #verifica se o jogador pegou algum coletavel e coloca um novo no lugar
+        restantes = []
+        for item in itens:
+            if jogador.rect.colliderect(item.rect):
+                #o efeito de cada item esta no aplicar_efeito dele
+                coletar(jogador, item)
+                #cria um "+1" que sobe a partir do lugar do item
+                texto = "+1 " + item.titulo
+                textos_flutuantes.append(TextoFlutuante(texto, item.rect.centerx, item.rect.top, item.cor, fonte_efeito))
+                restantes.append(criar_item(posicoes_livres))
+            else:
+                restantes.append(item)
+        itens = restantes
+
+        #atualiza os textos que sobem e tira os que ja sumiram
+        textos_ativos = []
+        for texto_flut in textos_flutuantes:
+            texto_flut.atualizar(dt)
+            if not texto_flut.acabou():
+                textos_ativos.append(texto_flut)
+        textos_flutuantes = textos_ativos
+
+        #soma o tempo de jogo (na pausa o loop para, entao ele nao conta)
+        tempo_jogo += dt
+
         #preenche a tela com a cor preta
         SCREEN.fill((0, 0, 0))
 
-        
         #desenha o mapa na tela
         SCREEN.blit(mapa, (0, 0))
-        
-        #coloca o jogador na tela
-        jogador.desenhar(SCREEN)
+
+        #desenha os coletaveis
+        for item in itens:
+            item.desenhar(SCREEN)
+
+        #coloca o jogador na tela (enquanto esta invencivel, ele pisca)
+        if vida.mostrar_jogador():
+            jogador.desenhar(SCREEN)
 
         # desenha os tres inimigos
         for inimigo in inimigos:
             inimigo.desenhar(SCREEN)
-        
-        #VISUALIZAR COLISÃO PAREDES(so apagar dps)
-        for y in range(len(MATRIZ_MAPA)):
-            for x in range(len(MATRIZ_MAPA[y])):
-                if MATRIZ_MAPA[y][x] == 1:
-                    pygame.draw.rect(SCREEN, (0, 0, 255), (OFFSET_X + x * TAMANHO_TILE, OFFSET_Y + y * TAMANHO_TILE, TAMANHO_TILE, TAMANHO_TILE))
-        
-        #VISUALIZAR QUADRADO COLISÃO JOGADOR(so apagar dps)
-        pygame.draw.rect(SCREEN, (255, 0, 0), jogador.rect, 2)
 
+        #desenha os "+1" por cima de tudo que esta no mapa
+        for texto_flut in textos_flutuantes:
+            texto_flut.desenhar(SCREEN)
+
+        #placar com icones e cronometro
+        desenhar_placar(SCREEN, jogador, icones, fonte, tempo_jogo)
+
+        #coracoes das vidas, a esquerda do cronometro
+        vida.desenhar(SCREEN)
+
+        if jogador.bebado:
+            aviso = fonte.render("BÊBADO! Controles invertidos", True, (255, 100, 255))
+            SCREEN.blit(aviso, (10, 62))
+            #coloca o efeito de vinheta por cima da tela
+            SCREEN.blit(vinheta_bebado, (0, 0))
+
+        musica.update(dt)
         #atualiza a tela
-        pygame.display.flip()# Atualiza a tela
-
-        #controla o fps
-        CLOCK.tick(FPS)
+        pygame.display.flip()
+        # tempo em segundos desde o último frame (limitado para nao dar salto depois de uma pausa)
+        dt = min(CLOCK.tick(FPS) / 1000, 0.1)
