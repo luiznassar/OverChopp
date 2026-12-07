@@ -1,10 +1,9 @@
-# Menus do jogo: menu inicial, instrucoes, pausa e game over.
-# Este arquivo fica em game_content/menu.py
 import os
 import pygame
-from soundtrack.musica import MusicaDupla, musica_fundo, musica_slomo, efeito_click, efeito_drink, efeito_comer, efeito_gameover, restaurante, vidro
+from coletaveis import TIPOS, carregar_icone
+from constant import VIDA_PLAYER, TEMPO_INVENCIVEL, DURACAO_BEBEDEIRA
+from soundtrack.musica import efeito_click, efeito_gameover
 
-# Cores
 DOURADO = (255, 190, 40)
 MARROM = (110, 45, 10)
 CREME = (245, 235, 215)
@@ -12,22 +11,21 @@ CINZA = (190, 180, 165)
 VERMELHO = (230, 40, 30)
 PRETO = (0, 0, 0)
 
-# Fontes (precisam estar instaladas no computador; senao o pygame usa uma fonte padrao)
+# se a fonte não estiver instalada, o pygame usa a fonte padrão
 FONTE_TITULO = "colonna mt"
 FONTE_TEXTO = "garamond"
 
-# Imagens (a pasta "imagens" fica na raiz do projeto, uma pasta acima de game_content)
 PASTA_RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 CAMINHO_LOGO = os.path.join(PASTA_RAIZ, "imagens", "logo.png")
 CAMINHO_MAPA = os.path.join(PASTA_RAIZ, "imagens", "mapa_bar.png")
+CAMINHO_MUSICA_MENU = os.path.join(PASTA_RAIZ, "soundtrack", "musica_menu.mp3")
 
-# Quao borrado e escuro fica o fundo
 INTENSIDADE_BLUR = 8      # maior = mais borrado
-INTENSIDADE_ESCURO = 110  # de 0 (nada) a 255 (preto total)
+INTENSIDADE_ESCURO = 110  # de 0 a 255
 
 
 def carregar_imagem(caminho, tamanho=None):
-    """Carrega uma imagem. Devolve None se o arquivo nao existir."""
+    """Devolve None se o arquivo não existir."""
     try:
         imagem = pygame.image.load(caminho).convert_alpha()
     except (pygame.error, FileNotFoundError):
@@ -38,20 +36,16 @@ def carregar_imagem(caminho, tamanho=None):
 
 
 def carregar_logo(escala=2):
-    """
-    Carrega o logo, corta a margem transparente (para ele ficar centralizado)
-    e amplia sem borrar, porque e pixel art. Devolve None se o arquivo nao existir.
-    """
     logo = carregar_imagem(CAMINHO_LOGO)
     if logo is None:
         return None
+    # corta a margem transparente para centralizar e amplia sem suavizar (pixel art)
     logo = logo.subsurface(logo.get_bounding_rect()).copy()
     largura, altura = logo.get_size()
     return pygame.transform.scale(logo, (largura * escala, altura * escala))
 
 
 def desfocar(superficie, intensidade=INTENSIDADE_BLUR):
-    """Devolve uma versao desfocada (blur) da imagem, encolhendo e esticando ela."""
     largura, altura = superficie.get_size()
     pequena = pygame.transform.smoothscale(
         superficie.convert(),
@@ -61,7 +55,6 @@ def desfocar(superficie, intensidade=INTENSIDADE_BLUR):
 
 
 def escurecer(superficie, intensidade=INTENSIDADE_ESCURO):
-    """Devolve uma copia da imagem com um veu preto por cima."""
     resultado = superficie.copy()
     veu = pygame.Surface(resultado.get_size())
     veu.fill(PRETO)
@@ -71,7 +64,6 @@ def escurecer(superficie, intensidade=INTENSIDADE_ESCURO):
 
 
 def fundo_do_mapa(tamanho):
-    """O mapa do jogo, desfocado e escurecido. Devolve None se a imagem nao existir."""
     mapa = carregar_imagem(CAMINHO_MAPA, tamanho)
     if mapa is None:
         return None
@@ -79,36 +71,84 @@ def fundo_do_mapa(tamanho):
 
 
 def fundo_do_jogo(tela):
-    """A tela do jogo neste instante (congelada), desfocada e escurecida."""
     return escurecer(desfocar(tela.copy()))
 
 
 def desenhar_texto(tela, texto, fonte, cor, centro):
-    """Desenha um texto centralizado na posicao indicada e devolve seu retangulo."""
     superficie = fonte.render(texto, True, cor)
     retangulo = superficie.get_rect(center=centro)
     tela.blit(superficie, retangulo)
     return retangulo
 
 
-def rodar_menu(tela, relogio, titulo, opcoes, logo=None, fundo=None,
-               subtitulo=None, cor_titulo=DOURADO, ao_esc=None):
-    """
-    Menu generico, usado pelo menu inicial, pela pausa e pelo game over.
-    Devolve o texto da opcao escolhida (por exemplo "Jogar").
+def icone_coracao(tamanho, cor=(220, 30, 30)):
+    # mesmo desenho do coração do sistema de vida, em alta resolução para ficar suave
+    ampliado = tamanho * 4
+    k = ampliado / 28
+    superficie = pygame.Surface((ampliado, ampliado), pygame.SRCALPHA)
+    pygame.draw.circle(superficie, cor, (int(8 * k), int(8 * k)), int(7 * k))
+    pygame.draw.circle(superficie, cor, (int(20 * k), int(8 * k)), int(7 * k))
+    pygame.draw.polygon(superficie, cor, [(1 * k, 11 * k), (27 * k, 11 * k), (14 * k, 26 * k)])
+    return pygame.transform.smoothscale(superficie, (tamanho, tamanho))
 
-    logo:      imagem que aparece no lugar do titulo em texto
-    fundo:     imagem de fundo do tamanho da tela (se None, fundo preto)
-    subtitulo: texto menor abaixo do titulo (ex.: itens coletados)
-    ao_esc:    texto da opcao devolvida se o jogador apertar ESC
-    Se a janela for fechada, devolve a ultima opcao da lista.
+
+def icone_relogio(tamanho, cor=CREME):
+    # mesmo desenho do relógio do cronômetro
+    ampliado = tamanho * 4
+    k = ampliado / 32
+    espessura = max(1, int(2 * k))
+    cx, cy = 16 * k, 18 * k
+    superficie = pygame.Surface((ampliado, ampliado), pygame.SRCALPHA)
+    pygame.draw.circle(superficie, cor, (int(cx), int(cy)), int(13 * k), espessura)
+    pygame.draw.line(superficie, cor, (cx, cy - 17 * k), (cx, cy - 13 * k), espessura)
+    pygame.draw.line(superficie, cor, (cx, cy), (cx, cy - 8 * k), espessura)
+    pygame.draw.line(superficie, cor, (cx, cy), (cx + 6 * k, cy), espessura)
+    return pygame.transform.smoothscale(superficie, (tamanho, tamanho))
+
+
+def formatar_tempo(segundos):
+    return f"{int(segundos // 60):02d}:{int(segundos % 60):02d}"
+
+
+def montar_resumo(altura, coletados, tempo):
+    """Linha com a contagem de cada coletável e o tempo de jogo, sem painel."""
+    fonte = pygame.font.SysFont(FONTE_TEXTO, int(altura * 0.055))
+    tamanho = int(altura * 0.06)
+    distancia_icone = 10
+    espaco = int(altura * 0.05)
+
+    itens = [(carregar_icone(tipo, tamanho), f"{tipo.titulo}: {coletados.get(tipo.nome, 0)}")
+             for tipo in TIPOS]
+    itens.append((icone_relogio(tamanho), formatar_tempo(tempo)))
+
+    textos = [fonte.render(texto, True, CREME) for _, texto in itens]
+    largura = sum(tamanho + distancia_icone + t.get_width() for t in textos)
+    largura += espaco * (len(itens) - 1)
+
+    resumo = pygame.Surface((largura, tamanho), pygame.SRCALPHA)
+    x = 0
+    for (icone, _), texto in zip(itens, textos):
+        resumo.blit(icone, (x, 0))
+        resumo.blit(texto, (x + tamanho + distancia_icone, (tamanho - texto.get_height()) // 2))
+        x += tamanho + distancia_icone + texto.get_width() + espaco
+    return resumo
+
+
+def rodar_menu(tela, relogio, titulo, opcoes, logo=None, fundo=None,
+               resumo=None, cor_titulo=DOURADO, ao_esc=None):
+    """
+    Devolve o texto da opção escolhida. Se a janela for fechada, devolve a última opção.
+
+    logo:   imagem usada no lugar do título em texto
+    fundo:  imagem do tamanho da tela (sem ela, fundo preto)
+    resumo: imagem exibida abaixo do título
+    ao_esc: opção devolvida quando o jogador aperta ESC
     """
     largura, altura = tela.get_size()
     fonte_titulo = pygame.font.SysFont(FONTE_TITULO, int(altura * 0.125))
-    fonte_sub = pygame.font.SysFont(FONTE_TEXTO, int(altura * 0.055))
     fonte_opcao = pygame.font.SysFont(FONTE_TEXTO, int(altura * 0.068))
+    som_click = pygame.mixer.Sound(efeito_click)
 
-    # Posicoes (tudo calculado em relacao ao tamanho da tela)
     espaco = int(altura * 0.105)
     if logo:
         y_logo = int(altura * 0.16)
@@ -129,8 +169,7 @@ def rodar_menu(tela, relogio, titulo, opcoes, logo=None, fundo=None,
                 return opcoes[-1]
 
             if evento.type == pygame.KEYDOWN:
-                #tocar efeito de click ao passar o mouse por cima da opcao selecionada
-                pygame.mixer.Sound(efeito_click).play()
+                som_click.play()
                 if evento.key in (pygame.K_UP, pygame.K_w):
                     selecionada = (selecionada - 1) % len(opcoes)
                 elif evento.key in (pygame.K_DOWN, pygame.K_s):
@@ -140,7 +179,6 @@ def rodar_menu(tela, relogio, titulo, opcoes, logo=None, fundo=None,
                 elif evento.key == pygame.K_ESCAPE and ao_esc:
                     return ao_esc
 
-            # Mouse: passar por cima seleciona, clicar confirma
             if evento.type == pygame.MOUSEMOTION:
                 for i, ret in enumerate(retangulos):
                     if ret.collidepoint(evento.pos):
@@ -150,7 +188,6 @@ def rodar_menu(tela, relogio, titulo, opcoes, logo=None, fundo=None,
                     if ret.collidepoint(evento.pos):
                         return opcoes[i]
 
-        # Desenho
         if fundo:
             tela.blit(fundo, (0, 0))
         else:
@@ -162,9 +199,8 @@ def rodar_menu(tela, relogio, titulo, opcoes, logo=None, fundo=None,
             desenhar_texto(tela, titulo, fonte_titulo, cor_titulo,
                            (largura // 2, int(altura * 0.22)))
 
-        if subtitulo:
-            desenhar_texto(tela, subtitulo, fonte_sub, CREME,
-                           (largura // 2, int(altura * 0.34)))
+        if resumo:
+            tela.blit(resumo, resumo.get_rect(center=(largura // 2, int(altura * 0.34))))
 
         for i, texto in enumerate(opcoes):
             if i == selecionada:
@@ -180,19 +216,30 @@ def rodar_menu(tela, relogio, titulo, opcoes, logo=None, fundo=None,
 
 
 def tela_instrucoes(tela, relogio, fundo=None):
-    """Mostra os controles. Qualquer tecla ou clique volta ao menu. Devolve "sair" se fecharem a janela."""
+    """Qualquer tecla ou clique volta ao menu. Devolve "sair" se a janela for fechada."""
     largura, altura = tela.get_size()
     fonte_titulo = pygame.font.SysFont(FONTE_TITULO, int(altura * 0.09))
     fonte_texto = pygame.font.SysFont(FONTE_TEXTO, int(altura * 0.05))
 
+    tamanho_icone = int(altura * 0.055)
+    distancia_icone = 14
+    icones = {tipo.nome: carregar_icone(tipo, tamanho_icone) for tipo in TIPOS}
+    coracao = icone_coracao(tamanho_icone)
+
+    bebedeira = f"{DURACAO_BEBEDEIRA / 1000:.1f}".replace(".", ",")
     linhas = [
-        "Setas ou WASD: mover o personagem",
-        "Fuja dos inimigos: você tem 3 vidas",
-        "Cerveja: 3 doses deixam você bêbado (controles invertidos)",
-        "Energético: velocidade extra por 5 segundos",
-        "Espetinho: tira a bebedeira e recupera 1 vida",
-        "ESC: pausar o jogo",
+        (None, "Setas ou WASD: mover o personagem."),
+        (coracao, f"Fuja dos inimigos: cada toque tira 1 de suas {VIDA_PLAYER} vidas."),
+        (None, f"Após levar dano, você volta ao início e fica {TEMPO_INVENCIVEL // 1000} segundos invencível."),
+        (icones["cerveja"], f"Cerveja: 3 doses invertem seus controles por {bebedeira} segundos."),
+        (icones["energetico"], "Energético: velocidade extra por 5 segundos."),
+        (icones["espetinho"], "Espetinho: recupera 1 vida."),
+        (None, "ESC: pausar o jogo."),
     ]
+
+    textos = [fonte_texto.render(texto, True, CREME) for _, texto in linhas]
+    deslocamento_texto = tamanho_icone + distancia_icone
+    x_bloco = (largura - (deslocamento_texto + max(t.get_width() for t in textos))) // 2
 
     while True:
         for evento in pygame.event.get():
@@ -207,9 +254,11 @@ def tela_instrucoes(tela, relogio, fundo=None):
             tela.fill(PRETO)
 
         desenhar_texto(tela, "INSTRUÇÕES", fonte_titulo, DOURADO, (largura // 2, int(altura * 0.14)))
-        for i, linha in enumerate(linhas):
-            desenhar_texto(tela, linha, fonte_texto, CREME,
-                           (largura // 2, int(altura * 0.30) + i * int(altura * 0.085)))
+        for i, ((icone, _), texto) in enumerate(zip(linhas, textos)):
+            y = int(altura * 0.30) + i * int(altura * 0.085)
+            if icone:
+                tela.blit(icone, icone.get_rect(midleft=(x_bloco, y)))
+            tela.blit(texto, texto.get_rect(midleft=(x_bloco + deslocamento_texto, y)))
         desenhar_texto(tela, "Pressione qualquer tecla para voltar", fonte_texto,
                        CINZA, (largura // 2, int(altura * 0.92)))
 
@@ -218,29 +267,32 @@ def tela_instrucoes(tela, relogio, fundo=None):
 
 
 def menu_principal(tela, relogio):
-    """Menu inicial. Devolve "jogar" ou "sair"."""
-    logo = carregar_logo()                         # logo recortado e ampliado 2x
-    fundo = fundo_do_mapa(tela.get_size())         # mapa desfocado
+    """Devolve "jogar" ou "sair". A música do menu toca enquanto ele estiver aberto."""
+    logo = carregar_logo()
+    fundo = fundo_do_mapa(tela.get_size())
 
-    while True:
-        escolha = rodar_menu(tela, relogio, "OverChopp",
-                             ["Jogar", "Instruções", "Sair"],
-                             logo=logo, fundo=fundo)
-        if escolha == "Instruções":
-            if tela_instrucoes(tela, relogio, fundo) == "sair":
+    pygame.mixer.music.load(CAMINHO_MUSICA_MENU)
+    pygame.mixer.music.set_volume(0.8)
+    pygame.mixer.music.play(-1)
+
+    try:
+        while True:
+            escolha = rodar_menu(tela, relogio, "OverChopp",
+                                 ["Jogar", "Instruções", "Sair"],
+                                 logo=logo, fundo=fundo)
+            if escolha == "Instruções":
+                if tela_instrucoes(tela, relogio, fundo) == "sair":
+                    return "sair"
+            elif escolha == "Jogar":
+                return "jogar"
+            else:
                 return "sair"
-        elif escolha == "Jogar":
-            return "jogar"
-        else:
-            return "sair"
+    finally:
+        pygame.mixer.music.stop()
 
 
 def menu_pausa(tela, relogio):
-    """
-    Menu de pausa (chamado quando o jogador aperta ESC durante o jogo).
-    Mostra o jogo congelado, desfocado e escurecido ao fundo.
-    Devolve "continuar", "reiniciar", "menu" ou "sair".
-    """
+    """Devolve "continuar", "reiniciar", "menu" ou "sair"."""
     escolha = rodar_menu(tela, relogio, "PAUSADO",
                          ["Continuar", "Reiniciar", "Menu principal", "Sair"],
                          fundo=fundo_do_jogo(tela), ao_esc="Continuar")
@@ -252,17 +304,19 @@ def menu_pausa(tela, relogio):
     }[escolha]
 
 
-def tela_game_over(tela, relogio, pontos=None):
+def tela_game_over(tela, relogio, dados_partida=None):
+    """
+    Devolve "reiniciar", "menu" ou "sair".
+    dados_partida: {"coletados": {nome do coletável: quantidade}, "tempo": segundos}
+    """
     pygame.mixer.Sound(efeito_gameover).play()
-    """
-    Tela de game over. Devolve "reiniciar", "menu" ou "sair".
-    pontos: quantidade de itens coletados (aparece abaixo do titulo).
-    """
-    subtitulo = f"Itens coletados: {pontos}" if pontos is not None else None
+    resumo = None
+    if dados_partida:
+        resumo = montar_resumo(tela.get_height(), dados_partida["coletados"], dados_partida["tempo"])
 
     escolha = rodar_menu(tela, relogio, "GAME OVER",
                          ["Jogar de novo", "Menu principal", "Sair"],
-                         fundo=fundo_do_jogo(tela), subtitulo=subtitulo,
+                         fundo=fundo_do_jogo(tela), resumo=resumo,
                          cor_titulo=VERMELHO)
     return {
         "Jogar de novo": "reiniciar",
@@ -271,7 +325,7 @@ def tela_game_over(tela, relogio, pontos=None):
     }[escolha]
 
 
-# Teste do menu sozinho: python game_content/menu.py
+# teste isolado, a partir da raiz do projeto: python -m game_content.menu
 if __name__ == "__main__":
     pygame.init()
     tela = pygame.display.set_mode((1366, 768))
@@ -280,6 +334,7 @@ if __name__ == "__main__":
 
     print("Menu principal:", menu_principal(tela, relogio))
     print("Pausa:", menu_pausa(tela, relogio))
-    print("Game over:", tela_game_over(tela, relogio, pontos=12))
+    dados = {"coletados": {"cerveja": 4, "energetico": 2, "espetinho": 1}, "tempo": 95.4}
+    print("Game over:", tela_game_over(tela, relogio, dados))
 
     pygame.quit()

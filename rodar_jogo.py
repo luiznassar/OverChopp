@@ -55,7 +55,7 @@ def desenhar_placar(tela, jogador, icones, fonte, tempo_jogo):
 
 
 def rodar_jogo():
-    # devolve (resultado, pontos). O resultado pode ser "perdeu", "reiniciar", "menu" ou "sair".
+    # devolve (resultado, dados_partida), com dados_partida = {"coletados": ..., "tempo": ...}. O resultado pode ser "perdeu", "reiniciar", "menu" ou "sair".
     # quem decide o que fazer depois (mostrar game over, voltar ao menu...) e a main.py
     dt = 0
     #inicializa o pygame
@@ -113,13 +113,11 @@ def rodar_jogo():
     #espera 1 segundo antes de comecar o jogo, para o jogador se preparar
     pygame.time.delay(2000)
     musica = MusicaDupla(musica_fundo, musica_slomo, volume=0.9, velocidade_fade=2.0)
-    vel_inimigos_aumentada = False  # flag para controlar se a velocidade dos inimigos já foi aumentada
-    aumento_vel = 0  # variável para armazenar o aumento de velocidade dos inimigos
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.mixer.stop()
-                return "sair", 0
+                return "sair", {"coletados": jogador.coletados, "tempo": tempo_jogo}
 
             #ESC abre o menu de pausa
             if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
@@ -137,7 +135,7 @@ def rodar_jogo():
                 else:
                     #reiniciar, voltar ao menu ou sair
                     pygame.mixer.stop()
-                    return escolha, sum(jogador.coletados.values())
+                    return escolha, {"coletados": jogador.coletados, "tempo": tempo_jogo}
 
         #desliga os efeitos dos coletaveis quando o tempo acaba
         jogador.atualizar_efeitos()
@@ -152,15 +150,6 @@ def rodar_jogo():
         baixo = keys[pygame.K_s] or keys[pygame.K_DOWN]
         esquerda = keys[pygame.K_a] or keys[pygame.K_LEFT]
         direita = keys[pygame.K_d] or keys[pygame.K_RIGHT]
-        #a cada 60 segundos a velocidade dos inimigos aumenta em 0.5 uma vez, para aumentar a dificuldade do jogo
-        if int(tempo_jogo) % 60 == 0 and int(tempo_jogo) > 0:
-            if not vel_inimigos_aumentada:
-                for inimigo in inimigos:
-                    inimigo.vel += 0.5  # aumenta a velocidade dos inimigos a cada minuto
-                aumento_vel += 0.5
-                vel_inimigos_aumentada = True
-        else:
-            vel_inimigos_aumentada = False
 
         if jogador.bebado:
             musica.trocar("lenta")
@@ -198,15 +187,12 @@ def rodar_jogo():
                     inimigo3 = Inimigo(26, 57, "imagens/inimigo_3")
                     inimigos = [inimigo1, inimigo2, inimigo3]
                     #para de verificar, porque os inimigos foram trocados
-                    #atualiza a velocidade dos inimigos com o aumento acumulado, caso tenha passado 1 minuto ou mais
-                    for inimigo in inimigos:
-                        inimigo.vel += aumento_vel
                     break
 
         #se as vidas acabaram, o jogo termina como antes
         if not vida.estar_vivo():
             pygame.mixer.stop()
-            return "perdeu", sum(jogador.coletados.values())
+            return "perdeu", {"coletados": jogador.coletados, "tempo": tempo_jogo}
 
         #verifica se o jogador pegou algum coletavel e coloca um novo no lugar
         restantes = []
