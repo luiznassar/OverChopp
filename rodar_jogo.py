@@ -100,6 +100,7 @@ def rodar_jogo():
         icones[tipo.nome] = carregar_icone(tipo, 32)
     textos_flutuantes = []
     tempo_jogo = 0
+    ultimo_aumento = 0
 
     #carrega a vinheta uma vez so, antes do loop
     vinheta_bebado = pygame.image.load("imagens/vinheta_1366x768.png").convert_alpha()
@@ -186,6 +187,11 @@ def rodar_jogo():
                     inimigo2 = Inimigo(8, 105, "imagens/inimigo_2")
                     inimigo3 = Inimigo(54, 25, "imagens/inimigo_3")
                     inimigos = [inimigo1, inimigo2, inimigo3]
+
+                    # recupera os aumentos de velocidade anteriores
+                    for inimigo in inimigos:
+                        inimigo.vel += (ultimo_aumento // 60) * 0.5
+                    
                     #para de verificar, porque os inimigos foram trocados
                     break
 
@@ -218,6 +224,13 @@ def rodar_jogo():
 
         #soma o tempo de jogo (na pausa o loop para, entao ele nao conta)
         tempo_jogo += dt
+        # aumenta a velocidade dos inimigos a cada minuto
+        if tempo_jogo - ultimo_aumento >= 60:
+
+            for inimigo in inimigos:
+                inimigo.vel += 0.5
+
+            ultimo_aumento += 60
 
         #preenche a tela com a cor preta
         SCREEN.fill((0, 0, 0))
