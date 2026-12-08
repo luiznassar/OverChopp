@@ -2,7 +2,7 @@ import pygame
 from game_content.movimentacao_personagem import player
 from constant import SCREEN, WIDTH, HEIGHT, CLOCK, VEL_PLAYER, FPS
 from rodar_jogo import rodar_jogo
-from soundtrack.musica import musica_fundo, vidro, efeito_click, efeito_drink, efeito_comer, MusicaDupla, restaurante
+from soundtrack.musica import musica_fundo
 from colisoes import colisao_paredes
 from game_content.menu import menu_principal, tela_game_over
 
@@ -17,17 +17,7 @@ estado = "menu"
 while estado != "sair":
 
     if estado == "menu":
-            # toca a musica do menu
-        pygame.mixer.music.load("soundtrack/musica_menu.mp3")
-        pygame.mixer.music.set_volume(1.0)
-        pygame.mixer.music.play(-1)
-
         escolha = menu_principal(SCREEN, CLOCK)
-
-        # para a musica ao sair do menu
-        pygame.mixer.music.stop()
-        
-        
         if escolha == "jogar":
             estado = "jogando"
         else:

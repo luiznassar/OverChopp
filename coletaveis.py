@@ -6,12 +6,15 @@ from constant import DURACAO_BEBEDEIRA
 #tamanho em que as imagens aparecem na tela
 TAMANHO_IMAGEM = 50
 
+MAX_ESPETINHOS = 1
+
 
 class Coletavel:
     cor = (255, 255, 255)
     nome = "item"
     titulo = "Item"
     arquivo = None
+    peso = 1
     imagens = {}
 
     def __init__(self, x, y):
@@ -36,6 +39,7 @@ class Cerveja(Coletavel):
     nome = "cerveja"
     titulo = "Cerveja"
     arquivo = "imagens/coletavel-cerveja.png"
+    peso = 3
 
     def aplicar_efeito(self, jogador):
         #tocar efeito de beber cerveja
@@ -54,6 +58,7 @@ class Energetico(Coletavel):
     nome = "energetico"
     titulo = "Energético"
     arquivo = "imagens/coletavel-energetico.png"
+    peso = 3
 
     def aplicar_efeito(self, jogador):
         #tocar efeito de beber energetico
@@ -66,6 +71,7 @@ class Espetinho(Coletavel):
     nome = "espetinho"
     titulo = "Espetinho"
     arquivo = "imagens/coletavel-espetinho.png"
+    peso = 2
 
     def aplicar_efeito(self, jogador):
         #tocar efeito de comer espetinho
@@ -113,8 +119,15 @@ def carregar_icone(tipo, tamanho):
     return pygame.transform.scale(img, (tamanho, tamanho))
 
 
-def criar_item(posicoes_livres=None, largura=800, altura=600):
-    tipo = random.choice(TIPOS)
+def criar_item(posicoes_livres=None, largura=800, altura=600, itens_existentes=()):
+    qtd_espetinhos = sum(1 for i in itens_existentes if isinstance(i, Espetinho))
+    tipos_possiveis = list(TIPOS)
+    if qtd_espetinhos >= MAX_ESPETINHOS:
+        tipos_possiveis.remove(Espetinho)
+
+    pesos = [t.peso for t in tipos_possiveis]
+    tipo = random.choices(tipos_possiveis, weights=pesos, k=1)[0]
+
     if posicoes_livres:
         x, y = random.choice(posicoes_livres)
     else:

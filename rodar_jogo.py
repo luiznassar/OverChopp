@@ -5,11 +5,13 @@ from game_content.movimentacao_personagem import player
 from game_content.movimentacao_inimigos import Inimigo
 from constant import SCREEN, WIDTH, HEIGHT, CLOCK, VEL_PLAYER, FPS
 from game_content.mapa import IMAGEM_MAPA
-from coletaveis import criar_item, coletar, carregar_icone, TextoFlutuante, TIPOS
+from coletaveis import criar_item, coletar, carregar_icone, TextoFlutuante, TIPOS, Cerveja
 from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
 from soundtrack.musica import musica_fundo, musica_slomo, MusicaDupla, efeito_click, efeito_drink, efeito_comer, vidro
 from game_content.menu import menu_pausa
 from game_content.sistema_de_vida import SistemaVida
+
+QUANTIDADE_ITENS = 5
 
 
 def criar_painel(largura, altura):
@@ -54,6 +56,34 @@ def desenhar_placar(tela, jogador, icones, fonte, tempo_jogo):
     tela.blit(fonte.render(texto_tempo, True, (255, 255, 255)), (WIDTH - 160 + 54, 21))
 
 
+def desenhar_texto_sombra(tela, texto, fonte, cor, centro):
+    sombra = fonte.render(texto, True, (0, 0, 0))
+    imagem = fonte.render(texto, True, cor)
+    area = imagem.get_rect(center=centro)
+    tela.blit(sombra, (area.x + 2, area.y + 2))
+    tela.blit(imagem, area)
+
+
+def desenhar_status_jogador(tela, jogador, icone_cerveja, fonte):
+    topo = jogador.rect.bottom - jogador.imagem.get_height()
+    centro_x = jogador.rect.centerx
+
+    if jogador.bebado:
+        if (pygame.time.get_ticks() // 300) % 2 == 0:
+            desenhar_texto_sombra(tela, "Bêbado", fonte, (255, 100, 255), (centro_x, topo - 14))
+    elif jogador.doses > 0:
+        texto = str(jogador.doses) + "/3"
+        sombra = fonte.render(texto, True, (0, 0, 0))
+        imagem = fonte.render(texto, True, (255, 255, 255))
+        largura = icone_cerveja.get_width() + 4 + imagem.get_width()
+        x = centro_x - largura // 2
+        y = topo - icone_cerveja.get_height() - 2
+        texto_y = y + (icone_cerveja.get_height() - imagem.get_height()) // 2
+        tela.blit(icone_cerveja, (x, y))
+        tela.blit(sombra, (x + icone_cerveja.get_width() + 6, texto_y + 2))
+        tela.blit(imagem, (x + icone_cerveja.get_width() + 4, texto_y))
+
+
 def rodar_jogo():
     # devolve (resultado, dados_partida), com dados_partida = {"coletados": ..., "tempo": ...}. O resultado pode ser "perdeu", "reiniciar", "menu" ou "sair".
     # quem decide o que fazer depois (mostrar game over, voltar ao menu...) e a main.py
@@ -89,15 +119,17 @@ def rodar_jogo():
 
     #cria os coletaveis e as fontes
     itens = []
-    for i in range(8):
-        itens.append(criar_item(posicoes_livres))
+    for i in range(QUANTIDADE_ITENS):
+        itens.append(criar_item(posicoes_livres, itens_existentes=itens))
     fonte = pygame.font.SysFont(None, 28)
     fonte_efeito = pygame.font.SysFont(None, 32)
+    fonte_status = pygame.font.SysFont(None, 28, bold=True)
 
     #icones do placar, textos que sobem ao coletar e tempo de jogo
     icones = {}
     for tipo in TIPOS:
         icones[tipo.nome] = carregar_icone(tipo, 32)
+    icone_cerveja_jogador = carregar_icone(Cerveja, 22)
     textos_flutuantes = []
     tempo_jogo = 0
     ultimo_aumento = 0
@@ -191,7 +223,7 @@ def rodar_jogo():
                     # recupera os aumentos de velocidade anteriores
                     for inimigo in inimigos:
                         inimigo.vel += (ultimo_aumento // 60) * 0.5
-                    
+
                     #para de verificar, porque os inimigos foram trocados
                     break
 
@@ -202,14 +234,15 @@ def rodar_jogo():
 
         #verifica se o jogador pegou algum coletavel e coloca um novo no lugar
         restantes = []
-        for item in itens:
+        for indice, item in enumerate(itens):
             if jogador.rect.colliderect(item.rect):
                 #o efeito de cada item esta no aplicar_efeito dele
                 coletar(jogador, item)
                 #cria um "+1" que sobe a partir do lugar do item
                 texto = "+1 " + item.titulo
                 textos_flutuantes.append(TextoFlutuante(texto, item.rect.centerx, item.rect.top, item.cor, fonte_efeito))
-                restantes.append(criar_item(posicoes_livres))
+                existentes = restantes + itens[indice + 1:]
+                restantes.append(criar_item(posicoes_livres, itens_existentes=existentes))
             else:
                 restantes.append(item)
         itens = restantes
@@ -250,6 +283,8 @@ def rodar_jogo():
         for inimigo in inimigos:
             inimigo.desenhar(SCREEN)
 
+        desenhar_status_jogador(SCREEN, jogador, icone_cerveja_jogador, fonte_status)
+
         #desenha os "+1" por cima de tudo que esta no mapa
         for texto_flut in textos_flutuantes:
             texto_flut.desenhar(SCREEN)
@@ -261,8 +296,6 @@ def rodar_jogo():
         vida.desenhar(SCREEN)
 
         if jogador.bebado:
-            aviso = fonte.render("BÊBADO! Controles invertidos", True, (255, 100, 255))
-            SCREEN.blit(aviso, (10, 62))
             #coloca o efeito de vinheta por cima da tela
             SCREEN.blit(vinheta_bebado, (0, 0))
 
