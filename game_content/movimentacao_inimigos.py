@@ -234,7 +234,8 @@ class Inimigo:
     def desenhar(self, SCREEN):
 
         rect_imagem = self.imagem.get_rect(
-            center=self.rect.center
+            #desenha na parte inferior da hitbox
+            midbottom=self.rect.midbottom
         )
 
         SCREEN.blit(self.imagem, rect_imagem)

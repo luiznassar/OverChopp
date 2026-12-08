@@ -14,7 +14,7 @@ class player():
         self.fim_turbo = 0
         self.coletados = {"cerveja": 0, "energetico": 0, "espetinho": 0}
         #caixa de colisao player
-        self.rect = pygame.Rect(x, y, 23, 30)
+        self.rect = pygame.Rect(x, y, 30, 30)
         #imagens do player
         self.direita = pygame.image.load("imagens/personagem_direita.png").convert_alpha()
         #redimensiona a imagem do player para o tamanho da caixa de colisao
