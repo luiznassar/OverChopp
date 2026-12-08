@@ -266,6 +266,29 @@ def rodar_jogo():
             #coloca o efeito de vinheta por cima da tela
             SCREEN.blit(vinheta_bebado, (0, 0))
 
+        #desenha a lamparina da direita do mapa, por cima de tudo, para dar a sensacao de que o jogador esta dentro do mapa
+        lamparina = pygame.image.load("imagens/lamparina_direita.png").convert_alpha()
+        lamparina = pygame.transform.smoothscale(lamparina, (72, 62))
+        SCREEN.blit(lamparina, (1214, 293))
+        topo_bar = pygame.image.load("imagens/topo_bar.png").convert_alpha()
+        SCREEN.blit(topo_bar, (550, 249))
+        lamp = pygame.image.load("imagens/lamparina_esquerda.png").convert_alpha()
+        lamp = lamp.subsurface(lamp.get_bounding_rect()).copy()   # remove a margem transparente
+        lamp = pygame.transform.smoothscale(lamp, (58, 40))
+
+        # no desenho
+        SCREEN.blit(lamp, (93, 309))
+
+        #desenha caixas de colisao do mapa
+        #for linha in range(len(MATRIZ_MAPA)):
+        #    for coluna in range(len(MATRIZ_MAPA[linha])):
+        #        if MATRIZ_MAPA[linha][coluna] == 1:
+        #            x = OFFSET_X + coluna * TAMANHO_TILE
+        #            y = OFFSET_Y + linha * TAMANHO_TILE
+        #            pygame.draw.rect(SCREEN, (255, 0, 0), (x, y, TAMANHO_TILE, TAMANHO_TILE), 1)  
+        #desenha hitbox do jogador
+        #pygame.draw.rect(SCREEN, (0, 255, 0), jogador.rect, 1)
+     
         musica.update(dt)
         #atualiza a tela
         pygame.display.flip()
