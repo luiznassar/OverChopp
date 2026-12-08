@@ -1,19 +1,22 @@
 import pygame
 
-from constant import SCREEN, VEL_INIMIGO, LARGURA_INIMIGO, ALTURA_INIMIGO
-from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
+from constant import VEL_INIMIGO, LARGURA_INIMIGO, ALTURA_INIMIGO
 from constant import LARGURA_HITBOX_INIMIGO, ALTURA_HITBOX_INIMIGO
+from game_content.mapa import MATRIZ_MAPA, TAMANHO_TILE, OFFSET_X, OFFSET_Y
 
-# direcoes possiveis na matriz
+
+# tamanho do passo da grade de navegacao
+PASSO = 5
+
 DIRECOES = [
-    (-1, 0),  # cima
-    (1, 0),   # baixo
-    (0, -1),  # esquerda
-    (0, 1)    # direita
+    (0, -PASSO),
+    (0, PASSO),
+    (-PASSO, 0),
+    (PASSO, 0)
 ]
 
 
-# converte coordenadas em pixels para linha e coluna
+# converte pixels para linha e coluna
 def pixel_para_tile(x, y):
 
     coluna = (x - OFFSET_X) // TAMANHO_TILE
@@ -22,87 +25,176 @@ def pixel_para_tile(x, y):
     return (linha, coluna)
 
 
-# converte linha e coluna para o centro do tile em pixels
+# converte linha e coluna para pixels
 def tile_para_pixel(linha, coluna):
 
-    x = OFFSET_X + coluna * TAMANHO_TILE
-    y = OFFSET_Y + linha * TAMANHO_TILE
-
-    x += TAMANHO_TILE // 2
-    y += TAMANHO_TILE // 2
+    x = OFFSET_X + coluna * TAMANHO_TILE + TAMANHO_TILE // 2
+    y = OFFSET_Y + linha * TAMANHO_TILE + TAMANHO_TILE // 2
 
     return (x, y)
 
 
-# verifica se uma posicao da matriz esta livre
-def posicao_valida(linha, coluna):
+# verifica se toda a hitbox cabe na posicao
+def posicao_valida(x, y):
 
-    if 0 <= linha < len(MATRIZ_MAPA):
-        if 0 <= coluna < len(MATRIZ_MAPA[0]):
-            if MATRIZ_MAPA[linha][coluna] == 0:
-                return True
+    rect = pygame.Rect(
+        0, 0,
+        LARGURA_HITBOX_INIMIGO,
+        ALTURA_HITBOX_INIMIGO
+    )
 
-    return False
+    rect.center = (x, y)
+
+    linha_inicio = (rect.top - OFFSET_Y) // TAMANHO_TILE
+    linha_fim = (rect.bottom - 1 - OFFSET_Y) // TAMANHO_TILE
+
+    coluna_inicio = (rect.left - OFFSET_X) // TAMANHO_TILE
+    coluna_fim = (rect.right - 1 - OFFSET_X) // TAMANHO_TILE
+
+    for linha in range(linha_inicio, linha_fim + 1):
+
+        for coluna in range(coluna_inicio, coluna_fim + 1):
+
+            if not (0 <= linha < len(MATRIZ_MAPA)):
+                return False
+
+            if not (0 <= coluna < len(MATRIZ_MAPA[linha])):
+                return False
+
+            if MATRIZ_MAPA[linha][coluna] == 1:
+                return False
+
+    return True
 
 
-# algoritmo BFS para encontrar o menor caminho
+# calcula previamente todas as posicoes livres
+POSICOES_VALIDAS = {}
+
+for y in range(
+    OFFSET_Y,
+    OFFSET_Y + len(MATRIZ_MAPA) * TAMANHO_TILE,
+    PASSO
+):
+
+    for x in range(
+        OFFSET_X,
+        OFFSET_X + len(MATRIZ_MAPA[0]) * TAMANHO_TILE,
+        PASSO
+    ):
+
+        if posicao_valida(x, y):
+
+            POSICOES_VALIDAS[(x, y)] = True
+
+
+# encontra a posicao livre mais proxima
+def posicao_mais_proxima(x, y):
+
+    return min(
+        POSICOES_VALIDAS,
+        key=lambda p: (p[0] - x)**2 + (p[1] - y)**2
+    )
+
+
+# algoritmo BFS otimizado
 def buscar_caminho(inicio, destino, bloqueados):
 
-    if not posicao_valida(destino[0], destino[1]):
-        return []
+    fila = [inicio]
 
-    fila = [(inicio, [])]
+    anteriores = {inicio: inicio}
 
-    visitados = [inicio]
+    indice = 0
 
-    while len(fila) > 0:
+    melhor = inicio
 
-        atual, caminho = fila.pop(0)
+    melhor_distancia = (
+        (inicio[0] - destino[0])**2
+        + (inicio[1] - destino[1])**2
+    )
+
+    while indice < len(fila):
+
+        atual = fila[indice]
+
+        indice += 1
+
+        distancia = (
+            (atual[0] - destino[0])**2
+            + (atual[1] - destino[1])**2
+        )
+
+        if distancia < melhor_distancia:
+
+            melhor = atual
+            melhor_distancia = distancia
 
         if atual == destino:
-            return caminho
 
-        for dl, dc in DIRECOES:
+            melhor = atual
+            break
 
-            linha = atual[0] + dl
-            coluna = atual[1] + dc
+        for dx, dy in DIRECOES:
 
-            nova_posicao = (linha, coluna)
+            nova_posicao = (
+                atual[0] + dx,
+                atual[1] + dy
+            )
 
-            if posicao_valida(linha, coluna):
+            if nova_posicao in POSICOES_VALIDAS:
 
-                if nova_posicao not in visitados:
+                if nova_posicao not in anteriores:
 
                     if nova_posicao not in bloqueados:
 
-                        visitados.append(nova_posicao)
+                        anteriores[nova_posicao] = atual
 
-                        fila.append(
-                            (nova_posicao, caminho + [nova_posicao])
-                        )
+                        fila.append(nova_posicao)
 
-    return []
+    # reconstrucao do caminho
+    caminho = []
+
+    atual = melhor
+
+    while atual != inicio:
+
+        caminho.append(atual)
+
+        atual = anteriores[atual]
+
+    caminho.reverse()
+
+    return caminho
 
 
-# classe responsavel pelos inimigos
 class Inimigo:
 
-    
     def __init__(self, linha, coluna, caminho_imagem):
 
         self.vel = VEL_INIMIGO
 
         self.rect = pygame.Rect(
-            0, 0, LARGURA_HITBOX_INIMIGO, ALTURA_HITBOX_INIMIGO
+            0, 0,
+            LARGURA_HITBOX_INIMIGO,
+            ALTURA_HITBOX_INIMIGO
         )
 
-        self.rect.center = tile_para_pixel(linha, coluna)
+        x, y = tile_para_pixel(linha, coluna)
+
+        self.rect.center = posicao_mais_proxima(x, y)
+
+        self.x = float(self.rect.centerx)
+        self.y = float(self.rect.centery)
 
         self.destino = self.rect.center
-
         self.ultimo_tile = self.rect.center
 
-        # carrega as imagens de cada direcao
+        self.caminho = []
+
+        self.ultimo_calculo = -250
+
+        self.recuando = False
+
+        # carrega as imagens
         self.baixo = pygame.image.load(
             caminho_imagem + "_baixo.png"
         ).convert_alpha()
@@ -117,25 +209,28 @@ class Inimigo:
 
         # redimensiona as imagens
         self.baixo = pygame.transform.scale(
-            self.baixo, (LARGURA_INIMIGO, ALTURA_INIMIGO)
+            self.baixo,
+            (LARGURA_INIMIGO, ALTURA_INIMIGO)
         )
 
         self.cima = pygame.transform.scale(
-            self.cima, (LARGURA_INIMIGO, ALTURA_INIMIGO)
+            self.cima,
+            (LARGURA_INIMIGO, ALTURA_INIMIGO)
         )
 
         self.esquerda = pygame.transform.scale(
-            self.esquerda, (LARGURA_INIMIGO, ALTURA_INIMIGO)
+            self.esquerda,
+            (LARGURA_INIMIGO, ALTURA_INIMIGO)
         )
 
         self.direita = pygame.transform.flip(
             self.esquerda, True, False
         )
 
-        # imagem inicial do inimigo
         self.imagem = self.baixo
 
-    # desenha o inimigo na tela
+
+    # desenha o inimigo
     def desenhar(self, SCREEN):
 
         rect_imagem = self.imagem.get_rect(
@@ -144,100 +239,145 @@ class Inimigo:
 
         SCREEN.blit(self.imagem, rect_imagem)
 
-    #impede que inimigos parem um na frente do outro
+
+    # identifica as regioes ocupadas pelos outros inimigos
     def identificar_bloqueados(self, inimigos):
 
-        bloqueados = []
+        bloqueados = {}
 
-        for outro_inimigo in inimigos:
+        for outro in inimigos:
 
-            if outro_inimigo != self:
+            if outro != self:
 
-                posicao = pixel_para_tile(
-                    outro_inimigo.rect.centerx,
-                    outro_inimigo.rect.centery
-                )
+                for posicao in (outro.rect.center, outro.destino):
 
-                destino = pixel_para_tile(
-                    outro_inimigo.destino[0],
-                    outro_inimigo.destino[1]
-                )
+                    x, y = posicao
 
-                bloqueados.append(posicao)
-                bloqueados.append(destino)
+                    for py in range(
+                        y - ALTURA_HITBOX_INIMIGO,
+                        y + ALTURA_HITBOX_INIMIGO + 1
+                    ):
+
+                        for px in range(
+                            x - LARGURA_HITBOX_INIMIGO,
+                            x + LARGURA_HITBOX_INIMIGO + 1
+                        ):
+
+                            if abs(px - x) < LARGURA_HITBOX_INIMIGO:
+
+                                if abs(py - y) < ALTURA_HITBOX_INIMIGO:
+
+                                    if (px, py) in POSICOES_VALIDAS:
+
+                                        bloqueados[(px, py)] = True
 
         return bloqueados
+
 
     # movimenta o inimigo em direcao ao jogador
     def movimentacao(self, jogador, inimigos):
 
-        # verifica se chegou ao centro do tile
-        if self.rect.center == self.destino:
+        agora = pygame.time.get_ticks()
 
-            self.ultimo_tile = self.rect.center
+        # verifica se chegou ao destino atual
+        if (self.x, self.y) == self.destino:
 
-            inicio = pixel_para_tile(
-                self.rect.centerx,
-                self.rect.centery
-            )
+            self.recuando = False
 
-            alvo = pixel_para_tile(
-                jogador.rect.centerx,
-                jogador.rect.centery
-            )
+            # recalcula o caminho a cada 250 milissegundos
+            if agora - self.ultimo_calculo >= 250:
 
-            # identifica os outros inimigos
-            bloqueados = self.identificar_bloqueados(inimigos)
+                inicio = self.rect.center
 
-            # calcula o caminho evitando os outros inimigos
-            caminho = buscar_caminho(inicio, alvo, bloqueados)
-
-            if len(caminho) > 0:
-
-                linha, coluna = caminho[0]
-
-                self.destino = tile_para_pixel(
-                    linha, coluna
+                alvo = posicao_mais_proxima(
+                    jogador.rect.centerx,
+                    jogador.rect.centery
                 )
 
-        # coordenadas do destino
+                bloqueados = self.identificar_bloqueados(inimigos)
+
+                self.caminho = buscar_caminho(
+                    inicio,
+                    alvo,
+                    bloqueados
+                )
+
+                self.ultimo_calculo = agora
+
+            if len(self.caminho) > 0:
+
+                self.ultimo_tile = self.rect.center
+
+                self.destino = self.caminho.pop(0)
+
         destino_x, destino_y = self.destino
 
-        dx = destino_x - self.rect.centerx
-        dy = destino_y - self.rect.centery
+        dx = destino_x - self.x
+        dy = destino_y - self.y
 
-        # salva a posicao anterior
-        posicao_anterior = self.rect.copy()
+        x_anterior = self.x
+        y_anterior = self.y
 
         # direita
         if dx > 0:
-            self.rect.x += min(self.vel, dx)
+
+            self.x += min(self.vel, dx)
             self.imagem = self.direita
 
         # esquerda
         elif dx < 0:
-            self.rect.x -= min(self.vel, abs(dx))
+
+            self.x -= min(self.vel, abs(dx))
             self.imagem = self.esquerda
 
         # baixo
         elif dy > 0:
-            self.rect.y += min(self.vel, dy)
+
+            self.y += min(self.vel, dy)
             self.imagem = self.baixo
 
         # cima
         elif dy < 0:
-            self.rect.y -= min(self.vel, abs(dy))
+
+            self.y -= min(self.vel, abs(dy))
             self.imagem = self.cima
 
+        self.rect.center = (
+            round(self.x),
+            round(self.y)
+        )
+
+        # verifica colisao com paredes
+        colisao = not posicao_valida(
+            self.rect.centerx,
+            self.rect.centery
+        )
+
         # verifica colisao com outros inimigos
-        for outro_inimigo in inimigos:
+        for outro in inimigos:
 
-            if outro_inimigo != self:
+            if outro != self:
 
-                if self.rect.colliderect(outro_inimigo.rect):
+                if self.rect.colliderect(outro.rect):
 
-                    # cancela o movimento
-                    self.rect = posicao_anterior.copy()
+                    colisao = True
 
-                    # retorna ao ultimo centro de tile
-                    self.destino = self.ultimo_tile
+        if colisao:
+
+            self.x = x_anterior
+            self.y = y_anterior
+
+            self.rect.center = (
+                round(self.x),
+                round(self.y)
+            )
+
+            self.caminho = []
+
+            if not self.recuando:
+
+                self.destino = self.ultimo_tile
+
+                self.recuando = True
+
+            self.ultimo_calculo = -250

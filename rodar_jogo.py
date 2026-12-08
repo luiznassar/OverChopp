@@ -80,9 +80,9 @@ def rodar_jogo():
     jogador.vida = vida
 
     # cria os tres inimigos
-    inimigo1 = Inimigo(8, 6, "imagens/inimigo_1")
-    inimigo2 = Inimigo(8, 57, "imagens/inimigo_2")
-    inimigo3 = Inimigo(26, 57, "imagens/inimigo_3")
+    inimigo1 = Inimigo(8, 19, "imagens/inimigo_1")
+    inimigo2 = Inimigo(8, 105, "imagens/inimigo_2")
+    inimigo3 = Inimigo(54, 25, "imagens/inimigo_3")
 
     # lista dos inimigos
     inimigos = [inimigo1, inimigo2, inimigo3]
@@ -182,9 +182,9 @@ def rodar_jogo():
                     jogador.rect.x = WIDTH // 2
                     jogador.rect.y = (HEIGHT // 2) + 60
                     #recria os inimigos nas posicoes iniciais
-                    inimigo1 = Inimigo(8, 6, "imagens/inimigo_1")
-                    inimigo2 = Inimigo(8, 57, "imagens/inimigo_2")
-                    inimigo3 = Inimigo(26, 57, "imagens/inimigo_3")
+                    inimigo1 = Inimigo(8, 19, "imagens/inimigo_1")
+                    inimigo2 = Inimigo(8, 105, "imagens/inimigo_2")
+                    inimigo3 = Inimigo(54, 25, "imagens/inimigo_3")
                     inimigos = [inimigo1, inimigo2, inimigo3]
                     #para de verificar, porque os inimigos foram trocados
                     break
