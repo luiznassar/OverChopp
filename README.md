@@ -19,6 +19,26 @@ Projeto final da disciplina de **Introdução à Programação** (2026.2), desen
 
 ---
 
+## Galeria do Jogo
+
+<div align="center">
+
+### Menu Principal
+
+<img src="imagens/menu.png" width="850" alt="Menu principal do OverChopp">
+
+### Gameplay
+
+<img src="imagens/jogo.png" width="850" alt="Partida do OverChopp">
+
+### Game Over
+
+<img src="imagens/gameover.png" width="850" alt="Tela de Game Over">
+
+</div>
+
+---
+
 ## 1. Equipe e Divisão de Tarefas
 
 
