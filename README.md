@@ -2,9 +2,9 @@
 
 ## OverChopp
 
-<img src="imagens/logo.png" width="400" alt="Logo do OverChopp">
+<img src="imagens/logo_recortada.png" width="400" alt="Logo do OverChopp">
 
-**Colete. Fuja. Sobreviva.**
+**A conta chegou, e os seguranças também.**
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Pygame](https://img.shields.io/badge/Pygame-228B22?style=for-the-badge)
@@ -39,19 +39,17 @@ Projeto final da disciplina de **Introdução à Programação** (2026.2), desen
 
 ---
 
-## 1. Equipe e Divisão de Tarefas
-
 
 ## 1. Equipe e Divisão de Tarefas
 
 | Foto | Integrante | Responsabilidade Principal | GitHub |
 | :---: | :--- | :--- | :---: |
-| <img src="https://github.com/Dinnax2.png" width="75"> | **Danilo** | Movimentação do personagem, sprites direcionais e estados de efeito do personagem | [@Dinnax2](https://github.com/Dinnax2) |
-| <img src="https://github.com/Giovanni-cin.png" width="75"> | **Giovanni** | Menu principal, tela de instruções, menu de pausa e game over | [@Giovanni-cin](https://github.com/Giovanni-cin) |
-| <img src="https://github.com/luanaallatta4.png" width="75"> | **Luana** | Sistema de vidas, invencibilidade temporária e HUD de corações | [@luanaallatta4](https://github.com/luanaallatta4) |
-| <img src="https://github.com/lucadamotta11.png" width="75"> | **Luca** | Construção da matriz do cenário, renderização do mapa e colisão com paredes | [@lucadamotta11](https://github.com/lucadamotta11) |
-| <img src="https://github.com/luiznassar.png" width="75"> | **Luiz** | Desenvolvimento do algoritmo de perseguição dos inimigos, sprites direcionais e sistema de dificuldade progressiva. | [@luiznassar](https://github.com/luiznassar) |
-| <img src="https://github.com/nyck04.png" width="75"> | **Nycolas** | Sistema de coletáveis, probabilidades de surgimento de itens, efeitos dos itens e textos flutuantes | [@nyck04](https://github.com/nyck04) |
+| <img src="https://github.com/Dinnax2.png" width="75"> | **Danilo Freitas da Silva** | Movimentação do personagem, sprites direcionais e estados de efeito do personagem | [@Dinnax2](https://github.com/Dinnax2) |
+| <img src="https://github.com/Giovanni-cin.png" width="75"> | **José Giovanni Nogueira da Silva** | Menu principal, tela de instruções, menu de pausa e game over | [@Giovanni-cin](https://github.com/Giovanni-cin) |
+| <img src="https://github.com/luanaallatta4.png" width="75"> | **Luana Allatta Guerra** | Sistema de vidas, invencibilidade temporária e HUD de corações | [@luanaallatta4](https://github.com/luanaallatta4) |
+| <img src="https://github.com/lucadamotta11.png" width="75"> | **Luca da Mutta Campos Lopes Nunes** | Construção da matriz do cenário, renderização do mapa e colisão com paredes | [@lucadamotta11](https://github.com/lucadamotta11) |
+| <img src="https://github.com/luiznassar.png" width="75"> | **Luiz Gabriel Nassar Pessoa de Mello** | Desenvolvimento do algoritmo de perseguição dos inimigos, sprites direcionais e sistema de dificuldade progressiva. | [@luiznassar](https://github.com/luiznassar) |
+| <img src="https://github.com/nyck04.png" width="75"> | **Nycolas Henrique Moraes de Souza** | Sistema de coletáveis, probabilidades de surgimento de itens, efeitos dos itens e textos flutuantes | [@nyck04](https://github.com/nyck04) |
 
 ---
 
@@ -92,7 +90,7 @@ python main.py
 
 ## 3. Funcionalidades do Jogo
 
-O OverChopp conta com diversas mecânicas que tornam cada partida dinâmica e desafiadora.
+O OverChopp conta com diversas mecânicas que tornam cada partida interativa, dinâmica e desafiadora.
 
 - Sistema de perseguição com três seguranças.
 - Dificuldade progressiva ao longo da partida.
@@ -102,7 +100,6 @@ O OverChopp conta com diversas mecânicas que tornam cada partida dinâmica e de
 - Efeitos temporários de velocidade e embriaguez.
 - Sistema de colisão com paredes e obstáculos.
 - Contadores de itens coletados e tempo de sobrevivência.
-- Sprites direcionais para o jogador e os inimigos.
 - Trilha sonora e efeitos sonoros personalizados.
 - Menus de início, instruções, pausa e game over.
 
@@ -114,10 +111,12 @@ Cada coletável possui características próprias que influenciam diretamente a 
 
 | Sprite | Item | Efeito |
 | :---: | :---: | :--- |
-| <img src="imagens/coletavel-cerveja.png" width="50"> | **Cerveja** | Efeito de embriaguez |
-| <img src="imagens/coletavel-energetico.png" width="50"> | **Energético** | Aumento temporário de velocidade |
-| <img src="imagens/coletavel-espetinho.png" width="50"> | **Espetinho** | Recuperação de uma vida |
+| <img src="imagens/coletavel-cerveja.png" height="45"> | **Cerveja** | Ao coletar 3 cervejas, o personagem entra em estado de embriaguez por 2,5 segundos, tendo seus controles direcionais invertidos. Caso pegue outra cerveja enquanto o efeito ainda estiver ativo, a duração é renovada por mais 2,5 segundos. |
+| <img src="imagens/coletavel-energetico.png" height="45"> | **Energético** | Aumento temporário de velocidade por 5 segundos |
+| <img src="imagens/coletavel-espetinho.png" height="45"> | **Espetinho** | Recuperação de uma vida |
 
+
+Sempre que o jogador coleta um item, outro surge imediatamente em uma posição livre aleatória do mapa. Para manter o equilíbrio do jogo, o espetinho tem menor chance de aparecer e fica limitado a, no máximo, uma unidade ativa por vez no cenário. 
 
 ---
 
@@ -137,7 +136,7 @@ Dessa forma, quanto maior o tempo de sobrevivência, maior será a dificuldade d
 
 ---
 
-## 6. Tecnologias Utilizadas
+## 6. Tecnologias e Bibliotecas Utilizadas
 
 <div align="center">
 
@@ -149,13 +148,14 @@ Dessa forma, quanto maior o tempo de sobrevivência, maior será a dificuldade d
 
 </div>
 
-| Tecnologia | Aplicação |
+| Tecnologia / Biblioteca | Uso |
 | :--- | :--- |
-| **Python** | Linguagem principal do projeto. |
-| **Pygame** | Renderização gráfica, eventos, movimentação e áudio. |
-| **Git** | Controle de versões do código. |
-| **GitHub** | Desenvolvimento colaborativo e hospedagem do projeto. |
-| **Visual Studio Code** | Ambiente de desenvolvimento. |
+| **Python 3** | Linguagem obrigatória da disciplina, escolhida pela legibilidade e pelas estruturas nativas (listas, dicionários e tuplas) usadas na matriz do mapa e na busca de caminhos. |
+| **Pygame** | Biblioteca escolhida para o desenvolvimento do jogo por oferecer controle de janela e taxa de quadros (`Clock`), detecção de colisões (`Rect.colliderect`), transparência de superfícies (`SRCALPHA`) e reprodução simultânea de trilha e efeitos sonoros (`mixer`). |
+| **`os` (Biblioteca Padrão)** | Utilizada em `mapa.py` e `menu.py` (`os.path.join`) para garantir compatibilidade dos caminhos de arquivos entre diferentes sistemas operacionais (Windows e Linux). |
+| **`random` (Biblioteca Padrão)** | Utilizada em `coletaveis.py` (`choices` e `choice`) para o sorteio ponderado e posicionamento aleatório dos itens, e em `sistema_de_vida.py` (`randint`) para variar os efeitos sonoros ao sofrer dano. |
+| **Git e GitHub** | Utilizados para controle de versão, hospedagem do código e integração paralela das funcionalidades desenvolvidas por cada membro da equipe. |
+| **Visual Studio Code** | Editor de código utilizado pela equipe para implementação, depuração e testes locais. |
 
 ---
 
@@ -192,23 +192,38 @@ OverChopp/
 
 ---
 
-## 8. Aprendizados
+## 8. Aplicação dos Conceitos da Disciplina
 
 Durante o desenvolvimento do OverChopp, a equipe aplicou diversos conhecimentos adquiridos na disciplina de Introdução à Programação:
 
-- Lógica de programação.
-- Estruturas condicionais e de repetição.
-- Funções e modularização.
-- Listas e matrizes.
-- Programação orientada a objetos.
-- Algoritmos de movimentação e perseguição.
-- Gerenciamento de eventos.
-- Desenvolvimento de interfaces gráficas.
-- Controle de versões e trabalho em equipe.
+| Conceito | Onde e Como Foi Aplicado no Projeto |
+| :--- | :--- |
+| **Programação Orientada a Objetos** | Modelagem das entidades principais através de classes e objetos: `player` (`movimentacao_personagem.py`), `Inimigo` (`movimentacao_inimigos.py`), `SistemaVida` (`sistema_de_vida.py`), `TextoFlutuante` (`coletaveis.py`) e `MusicaDupla` (`soundtrack/musica.py`). |
+| **Herança e Polimorfismo** | Em `coletaveis.py`, a classe base `Coletavel` define os métodos comuns (`desenhar` e `aplicar_efeito`), enquanto `Cerveja`, `Energetico` e `Espetinho` herdam dessa classe e sobrescrevem `aplicar_efeito(jogador)` com comportamentos distintos. |
+| **Matrizes** | `MATRIZ_MAPA` em `game_content/mapa.py` (`33 x 59`) mapeia áreas livres (`0`) e obstáculos (`1`), servindo de base para a colisão do jogador (`colisoes.py`), navegação dos inimigos (`movimentacao_inimigos.py`) e sorteio de itens (`rodar_jogo.py`). |
+| **Dicionários, Listas e Tuplas** | Dicionários gerenciam o placar de coleta (`jogador.coletados`), o cache de imagens (`Coletavel.imagens`), o grafo de posições válidas (`POSICOES_VALIDAS`) e o mapeamento de opções dos menus (`menu.py`). |
+| **Laços e Condicionais** | Controlam o game loop a 60 FPS (`rodar_jogo.py`), a verificação de colisões ortogonais e diagonais (`colisoes.py`), os temporizadores de efeitos e a atualização frame a frame das entidades. |
+| **Modularização e Funções** | Separação do código em módulos com funções específicas (`colisao_paredes`, `criar_item`, `coletar`, `buscar_caminho`, `rodar_menu`, `desenhar_placar`) e constantes centralizadas em `constant.py`. |
 
 ---
 
-## 9. Contexto Acadêmico
+## 9. Erros, Desafios e Lições Aprendidas
+
+### 9.1. Erros
+Inserir aqui erros e como foram resolvidos.
+
+### 9.2. Desafios
+Inserir aqui os desafios e como foram superados.
+
+### 9.3. Lições Aprendidas
+* **Versionamento com Git:** Trabalhar em branches separadas por funcionalidade evitou conflitos diretos no código principal e organizou as entregas para os checkpoints da disciplina.
+* **Construção em etapas:** Garantir primeiro os requisitos mínimos jogáveis permitiu adicionar melhorias visuais e sonoras com segurança nas etapas finais.
+
+Inserir mais coisas aqui
+
+---
+
+## 10. Contexto Acadêmico
 
 | Informação | Descrição |
 | :--- | :--- |
@@ -224,9 +239,7 @@ Durante o desenvolvimento do OverChopp, a equipe aplicou diversos conhecimentos 
 
 ## OVERCHOPP
 
-**Colete. Fuja. Sobreviva.**
-
-*O bar fecha. A perseguição não.*
+**A conta chegou, e os seguranças também.**
 
 Desenvolvido pela equipe OverChopp — CIn/UFPE, 2026.2.
 
