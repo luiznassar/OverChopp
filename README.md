@@ -44,12 +44,12 @@ Projeto final da disciplina de **Introdução à Programação** (2026.2), desen
 
 | Foto | Integrante | Responsabilidade Principal | GitHub |
 | :---: | :--- | :--- | :---: |
-| <img src="https://github.com/Dinnax2.png" width="75"> | **Danilo Freitas da Silva** | Movimentação do personagem, sprites direcionais e estados de efeito do personagem | [@Dinnax2](https://github.com/Dinnax2) |
-| <img src="https://github.com/Giovanni-cin.png" width="75"> | **José Giovanni Nogueira da Silva** | Menu principal, tela de instruções, menu de pausa e game over | [@Giovanni-cin](https://github.com/Giovanni-cin) |
-| <img src="https://github.com/luanaallatta4.png" width="75"> | **Luana Allatta Guerra** | Sistema de vidas, invencibilidade temporária e HUD de corações | [@luanaallatta4](https://github.com/luanaallatta4) |
-| <img src="https://github.com/lucadamotta11.png" width="75"> | **Luca da Mutta Campos Lopes Nunes** | Construção da matriz do cenário, renderização do mapa e colisão com paredes | [@lucadamotta11](https://github.com/lucadamotta11) |
+| <img src="https://github.com/Dinnax2.png" width="75"> | **Danilo Freitas da Silva** | Movimentação do personagem, sprites direcionais e estados de efeito do personagem. | [@Dinnax2](https://github.com/Dinnax2) |
+| <img src="https://github.com/Giovanni-cin.png" width="75"> | **José Giovanni Nogueira da Silva** | Menu principal, tela de instruções, menu de pausa e game over. | [@Giovanni-cin](https://github.com/Giovanni-cin) |
+| <img src="https://github.com/luanaallatta4.png" width="75"> | **Luana Allatta Guerra** | Sistema de vidas, invencibilidade temporária e HUD de corações. | [@luanaallatta4](https://github.com/luanaallatta4) |
+| <img src="https://github.com/lucadamotta11.png" width="75"> | **Luca da Mutta Campos Lopes Nunes** | Construção da matriz do cenário, renderização do mapa e colisão com paredes. | [@lucadamotta11](https://github.com/lucadamotta11) |
 | <img src="https://github.com/luiznassar.png" width="75"> | **Luiz Gabriel Nassar Pessoa de Mello** | Desenvolvimento do algoritmo de perseguição dos inimigos, sprites direcionais e sistema de dificuldade progressiva. | [@luiznassar](https://github.com/luiznassar) |
-| <img src="https://github.com/nyck04.png" width="75"> | **Nycolas Henrique Moraes de Souza** | Sistema de coletáveis, probabilidades de surgimento de itens, efeitos dos itens e textos flutuantes | [@nyck04](https://github.com/nyck04) |
+| <img src="https://github.com/nyck04.png" width="75"> | **Nycolas Henrique Moraes de Souza** | Sistema de coletáveis, probabilidades de surgimento de itens, efeitos dos itens e textos flutuantes. | [@nyck04](https://github.com/nyck04) |
 
 ---
 
@@ -83,9 +83,9 @@ python main.py
 ### 2.4. Controles
 | Tecla / Ação | Função |
 | :--- | :--- |
-| `W` `A` `S` `D` ou `Setas` | Movimenta o personagem pelo bar e alterna entre as opções nos menus |
-| `ESC` | Pausa a partida e abre o menu de pausa |
-| `Enter` / `Espaço` | Confirma opções nos menus |
+| `W` `A` `S` `D` ou `Setas` | Movimenta o personagem pelo bar e alterna entre as opções nos menus. |
+| `ESC` | Pausa a partida e abre o menu de pausa. |
+| `Enter` / `Espaço` | Confirma opções nos menus. |
 
 
 ## 3. Funcionalidades do Jogo
@@ -112,8 +112,8 @@ Cada coletável possui características próprias que influenciam diretamente a 
 | Sprite | Item | Efeito |
 | :---: | :---: | :--- |
 | <img src="imagens/coletavel-cerveja.png" height="45"> | **Cerveja** | Ao coletar 3 cervejas, o personagem entra em estado de embriaguez por 2,5 segundos, tendo seus controles direcionais invertidos. Caso pegue outra cerveja enquanto o efeito ainda estiver ativo, a duração é renovada por mais 2,5 segundos. |
-| <img src="imagens/coletavel-energetico.png" height="45"> | **Energético** | Aumento temporário de velocidade por 5 segundos |
-| <img src="imagens/coletavel-espetinho.png" height="45"> | **Espetinho** | Recuperação de uma vida |
+| <img src="imagens/coletavel-energetico.png" height="45"> | **Energético** | Aumento temporário de velocidade por 5 segundos. |
+| <img src="imagens/coletavel-espetinho.png" height="45"> | **Espetinho** | Recuperação de uma vida. |
 
 
 Sempre que o jogador coleta um item, outro surge imediatamente em uma posição livre aleatória do mapa. Para manter o equilíbrio do jogo, o espetinho tem menor chance de aparecer e fica limitado a, no máximo, uma unidade ativa por vez no cenário. 
@@ -209,17 +209,19 @@ Durante o desenvolvimento do OverChopp, a equipe aplicou diversos conhecimentos 
 
 ## 9. Erros, Desafios e Lições Aprendidas
 
-### 9.1. Erros
-Inserir aqui erros e como foram resolvidos.
+### 9.1. Maior Erro e Como Lidamos
+* **Erro:** Nas primeiras versões do sistema de colisão, o alinhamento entre a matriz lógica do cenário e as caixas de colisão (`Rect`) do personagem apresentava inconsistências. Em diferentes iterações, o jogador conseguia atravessar paredes, sair completamente dos limites da tela ou ficava impedido de acessar corredores livres do bar.
+* **Como lidamos:** Refinamos a matriz do mapa (`MATRIZ_MAPA`) e ajustamos a hitbox do personagem e a verificação de colisões ortogonais e diagonais em `colisoes.py`, garantindo bloqueio esperado nas paredes sem travar a passagem pelos corredores. Ainda assim, pequenos pontos no mapa ainda se apresentam como becos sem saída, embora não interfiram fortemente na jogabilidade.
 
-### 9.2. Desafios
-Inserir aqui os desafios e como foram superados.
+### 9.2. Maior Desafio e Como Lidamos
+* **Desafio:** Equilibrar a velocidade base dos inimigos e a penalidade da embriaguez causada pela cerveja. Nos primeiros testes, a combinação de inimigos rápidos com controles invertidos tornava a fuga praticamente impossível, deixando impossível vencer logo nos primeiros minutos.
+* **Como lidamos:** Realizamos testes ajustando as constantes em `constant.py`, calibrando a velocidade dos seguranças (`VEL_INIMIGO`). Posteriormente implementamos a mecânica de aceleração por minuto dos inimigos, permitindo uma maior sobrevivência no início do jogo sem deixar monótono com o passar do tempo. Também limitamos o surgimento do espetinho a uma unidade por vez no mapa para manter a recuperação de vida estratégica sem facilitar demais a partida.
 
 ### 9.3. Lições Aprendidas
+* **Importância de testes iterativos de jogabilidade:** Mecânicas que parecem equilibradas no código (como a cura da embriaguez pelo espetinho ou a velocidade dos inimigos) só revelam falhas de balanceamento quando testadas na prática em partidas reais.
+* **Centralização de parâmetros:** Concentrar termos constantes diretamente ligados à jogabilidade em um único arquivo (`constant.py`) facilita os ajustes de dificuldade sem precisar alterar a lógica principal do jogo.
 * **Versionamento com Git:** Trabalhar em branches separadas por funcionalidade evitou conflitos diretos no código principal e organizou as entregas para os checkpoints da disciplina.
-* **Construção em etapas:** Garantir primeiro os requisitos mínimos jogáveis permitiu adicionar melhorias visuais e sonoras com segurança nas etapas finais.
-
-Inserir mais coisas aqui
+* **Construção progressiva do sistema:** Garantir primeiro os requisitos mínimos jogáveis permitiu refinar colisões, balanceamento e recursos visuais e sonoros com segurança nas etapas finais.
 
 ---
 
